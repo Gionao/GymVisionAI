@@ -7,7 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.schema import CreateTable
 from sqlalchemy.dialects import postgresql
+from starlette.websockets import WebSocketDisconnect
 
+from gymvision_api import routes
 from gymvision_api.contracts import CameraView
 from gymvision_api.database import BackendSettings
 from gymvision_api.main import create_app
@@ -37,7 +39,7 @@ def test_structured_database_failure_models_and_openapi(client):
     assert "organization_id" not in camera.model_dump()
 
 
-def test_peer_guard_and_cors(client):
+def test_peer_guard_and_cors(client, monkeypatch):
     path = "/api/v1/models"
     for headers in ({"host": "outside.invalid"}, {"origin": "https://outside.invalid"},
                     {"sec-fetch-site": "cross-site"}):
@@ -48,6 +50,16 @@ def test_peer_guard_and_cors(client):
     with TestClient(client.app, base_url="http://127.0.0.1:8765",
                     client=("192.0.2.12", 45000)) as remote:
         assert remote.get(path).status_code == 403
+    job_id, video_id, now = uuid4(), uuid4(), datetime.now(timezone.utc)
+    monkeypatch.setattr(routes, "read_job", lambda settings, job: {
+        "id": job, "video_id": video_id, "state": "completed", "cancel_requested": False,
+        "created_at": now, "heartbeat_at": None, "finished_at": now})
+    socket_url = f"ws://127.0.0.1:8765/ws/analyses/{job_id}"
+    with client.websocket_connect(socket_url, headers={"origin": "http://127.0.0.1:4271"}) as socket:
+        assert socket.receive_json()["id"] == str(job_id)
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect(socket_url, headers={"origin": "https://outside.invalid"}):
+            pass
 
 
 def test_invalid_request_and_upload_rejected_before_database(client):

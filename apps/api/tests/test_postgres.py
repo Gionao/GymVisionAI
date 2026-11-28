@@ -84,10 +84,11 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
     download = client.get(path)
     assert download.status_code == 200 and download.content.startswith(b"PAR1")
     assert download.headers["cache-control"] == "no-store"
-    with client.websocket_connect(f"/ws/analyses/{job}", headers={"origin": "http://127.0.0.1:4271"}) as socket:
+    socket_url = f"ws://127.0.0.1:8765/ws/analyses/{job}"
+    with client.websocket_connect(socket_url, headers={"origin": "http://127.0.0.1:4271"}) as socket:
         assert socket.receive_json()["state"] == "completed"
     with pytest.raises(WebSocketDisconnect):
-        with client.websocket_connect(f"/ws/analyses/{job}", headers={"origin": "https://outside.invalid"}):
+        with client.websocket_connect(socket_url, headers={"origin": "https://outside.invalid"}):
             pass
     assert client.get("/api/v1/analyses").json()[0]["id"] == job
     assert client.post(f"/api/v1/athletes/{athlete}/consents", json={"granted": False}).status_code == 201
