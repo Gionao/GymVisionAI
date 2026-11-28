@@ -4,4 +4,6 @@ FastAPI e Angular girano nativamente su Windows e ascoltano su loopback. L'endpo
 
 La configurazione di sviluppo usa `.env`. Il controllo preventivo legge la stessa porta usata da API, web o Compose. Gli script Docker operano tramite una named pipe locale. L'healthcheck PostgreSQL usa TCP per attendere il server che accetta connessioni dopo l'inizializzazione. L'API emette log JSON con data UTC, livello, logger e messaggio e include il traceback in caso di eccezione registrata. La scelta del backend di inferenza, i contratti dei dati e le migrazioni verranno valutati negli step pertinenti.
 
-Consultare [ADR-0001](../decisions/ADR-0001-architecture.md).
+Il nucleo pose dello Step 02 vive in `ai/` e usa un ambiente Windows distinto da quello dell'API. Il frame RGB8, la topologia e i metadati di esecuzione sono definiti dal contratto `PoseEstimator`. Gli adapter MediaPipe verificati operano su CPU e dichiarano l'eventuale fallback. Il probe verifica CPU e CUDA nel runtime richiesto con un workload sintetico.
+
+[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md)
