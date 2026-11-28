@@ -1,5 +1,11 @@
 # Stato del progetto
 
+## 28 novembre 2026 · Fase 01 / Step 04
+
+Step 03 integrato in `develop` con il merge `238d760` della PR #3. Il branch `feature/04-pose-tracking` collega il lettore video agli adapter Pose Lite, Full e Holistic CPU e produce Parquet, overlay MP4 e mapping temporale e spaziale. I segnali di qualità distinguono misure ed euristiche. Lo smoothing opzionale preserva i punti grezzi.
+
+Su Windows sono passati 6 test tracking, 7 pose, 8 video e 7 API, più regressioni PowerShell e build Angular. I test includono sospensione con due soggetti sintetici, ROI manuale, perdita e recupero, reset, coordinate e sincronizzazione VFR. La validazione su filmati ginnici autorizzati e le prestazioni pose su GPU restano aperte. Lo Step 05 richiede l'integrazione dello Step 04 in `develop`. [Comandi e verifiche](architecture/POSE_TRACKING.md)
+
 ## 28 novembre 2026 · Fase 01 / Step 03
 
 Step 02 integrato in `develop` con il merge `a6986cb` della PR #2. Il branch `feature/03-video-processing` aggiunge probe MP4/MOV, lettura incrementale RGB24 su CPU, limiti, checksum e proxy MP4 H.264 con mapping temporale e spaziale.

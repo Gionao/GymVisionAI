@@ -6,11 +6,12 @@ import logging
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Callable
 
 import av
 import numpy as np
 
-from .contracts import Cancel, Progress, VideoError, check_cancel
+from .contracts import Cancel, Progress, VideoError, VideoFrame, check_cancel
 from .reader import VideoReader
 
 LOGGER = logging.getLogger(__name__)
@@ -47,7 +48,8 @@ def _ticks(value: Fraction, base: Fraction) -> int:
 
 class VideoWriter:
     def write_proxy(self, reader: VideoReader, destination: Path, max_edge: int = 1280,
-                    cancel: Cancel | None = None, progress: Progress | None = None) -> ProxyMapping:
+                    cancel: Cancel | None = None, progress: Progress | None = None,
+                    render: Callable[[VideoFrame], bytes] | None = None) -> ProxyMapping:
         check_cancel(cancel)
         destination = Path(destination).resolve()
         if destination.suffix.lower() != ".mp4":
@@ -61,7 +63,7 @@ class VideoWriter:
                 temporary = Path(staging) / "proxy.mp4"
                 with closing(reader.frames(cancel, progress)) as frames:
                     first = next(frames)
-                    mapping = self._encode(reader, first, frames, temporary, max_edge, cancel)
+                    mapping = self._encode(reader, first, frames, temporary, max_edge, cancel, render)
                 check_cancel(cancel)
                 # A same-volume hard link publishes a complete file without overwriting a concurrent result.
                 os.link(temporary, destination)
@@ -71,7 +73,7 @@ class VideoWriter:
                     mapping.proxy_width, mapping.proxy_height)
         return mapping
 
-    def _encode(self, reader, first, frames, path, max_edge, cancel):
+    def _encode(self, reader, first, frames, path, max_edge, cancel, render):
         origin = first.pts * first.time_base
         denominator = reader.metadata.time_base.denominator
         if denominator > 2_147_483_647:
@@ -95,13 +97,13 @@ class VideoWriter:
             delta = None
             for frame in frames:
                 delta = frame.pts * frame.time_base - pending.pts * pending.time_base
-                self._write_frame(output, stream, pending, origin, delta, base, cancel)
+                self._write_frame(output, stream, pending, origin, delta, base, cancel, render)
                 pending = frame
             duration = pending.duration or delta
             if duration is None:
                 raise VideoError("Last frame duration is unavailable")
             reader.probe.limits.check_duration(pending.pts * pending.time_base - origin + duration)
-            self._write_frame(output, stream, pending, origin, duration, base, cancel)
+            self._write_frame(output, stream, pending, origin, duration, base, cancel, render)
             if stream.encode(None):
                 raise VideoError("Proxy encoder unexpectedly delayed frames")
         return ProxyMapping(first.video_id, pending.index + 1, origin, base,
@@ -109,9 +111,13 @@ class VideoWriter:
                             pending.duration is None)
 
     @staticmethod
-    def _write_frame(output, stream, frame, origin, duration, base, cancel):
+    def _write_frame(output, stream, frame, origin, duration, base, cancel, render):
         check_cancel(cancel)
-        pixels = np.frombuffer(frame.image, np.uint8).reshape(frame.height, frame.width, 3)
+        image = frame.image if render is None else render(frame)
+        if len(image) != frame.height * frame.width * 3:
+            raise VideoError("Proxy renderer did not return packed RGB24 with the source dimensions")
+        check_cancel(cancel)
+        pixels = np.frombuffer(image, np.uint8).reshape(frame.height, frame.width, 3)
         encoded = av.VideoFrame.from_ndarray(pixels, format="rgb24").reformat(
             width=stream.width, height=stream.height, format="yuv420p")
         encoded.pts = _ticks(frame.pts * frame.time_base - origin, base)

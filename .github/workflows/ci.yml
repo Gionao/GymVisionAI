@@ -48,6 +48,14 @@ jobs:
           & $python -m pip install -r video_processing/requirements.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $python -m unittest video_processing.test_video -v
+      - name: Tracking e overlay su fixture sintetiche
+        shell: powershell
+        run: |
+          $env:Path = "$(Join-Path $PWD '.runtime/ffmpeg-ci/ffmpeg-7.1.1-essentials_build/bin');$env:Path"
+          $python = '.runtime/pose-ci/Scripts/python.exe'
+          & $python -m pip install -r pose_tracking/requirements.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $python -m unittest pose_tracking.test_pose_tracking -v
   postgres:
     runs-on: ubuntu-24.04
     steps:

@@ -15,12 +15,16 @@ def registry():
 
 class MediaPipeEstimator:
     def __init__(self, model_id: str, model_path: Path | None, profile: Profile,
-                 requested_device: Device = "cpu", allow_cpu_fallback: bool = False):
+                 requested_device: Device = "cpu", allow_cpu_fallback: bool = False,
+                 max_poses: int = 1):
         self._entry = next((entry for entry in registry() if entry["id"] == model_id), None)
         if (self._entry is None or self._entry["status"] != "integrated"
                 or profile not in self._entry.get("profiles", [])):
             raise ValueError(f"Unsupported model and profile: {model_id}/{profile}")
         self._path = model_path
+        if max_poses < 1 or (max_poses != 1 and self._entry["format"] != "blazepose-33"):
+            raise ValueError("Multiple candidates require Pose Landmarker Tasks")
+        self._max_poses = max_poses
         self._profile = profile
         self._requested = requested_device
         self._allow_fallback = allow_cpu_fallback
@@ -50,7 +54,7 @@ class MediaPipeEstimator:
                 raise ValueError("Model SHA-256 does not match registry")
             options = BaseOptions(model_asset_buffer=model, delegate=BaseOptions.Delegate.CPU)
             task = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
-                base_options=options, running_mode=vision.RunningMode.IMAGE, num_poses=1))
+                base_options=options, running_mode=vision.RunningMode.IMAGE, num_poses=self._max_poses))
         else:
             if self._path is not None:
                 raise ValueError("Holistic uses the verified assets bundled in the wheel")
@@ -80,6 +84,10 @@ class MediaPipeEstimator:
         return self._topology
 
     def infer(self, frame: Frame) -> tuple[LandmarkGroup, ...]:
+        detections = self.infer_candidates(frame)
+        return detections[0] if detections else ()
+
+    def infer_candidates(self, frame: Frame) -> tuple[tuple[LandmarkGroup, ...], ...]:
         if self._task is None:
             raise RuntimeError("Initialize the estimator before inference")
 
@@ -89,13 +97,17 @@ class MediaPipeEstimator:
         pixels = np.frombuffer(frame.rgb, dtype=np.uint8).reshape(frame.height, frame.width, 3)
         if self._entry["format"] == "blazepose-33":
             result = self._task.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=pixels))
-            groups = {"pose": result.pose_landmarks[0] if result.pose_landmarks else []}
+            return tuple(self._convert({"pose": points}) for points in result.pose_landmarks)
         else:
             result = self._task.process(pixels)
             groups = {}
             for topology in self._topology:
                 group = getattr(result, f"{topology.group}_landmarks")
                 groups[topology.group] = group.landmark if group is not None else []
+            converted = self._convert(groups)
+            return (converted,) if converted else ()
+
+    def _convert(self, groups):
         output = []
         for topology in self._topology:
             points = groups[topology.group]
