@@ -15,3 +15,5 @@ Lo stack concordato per gli incrementi pertinenti comprende OpenCV e FFmpeg, PyT
 ## Conseguenze
 
 Lo sviluppatore può compilare e testare API e web senza lanciare Docker. I servizi web si arrestano dal terminale che li esegue. PostgreSQL usa un proprio progetto, volume e rete. Le verifiche per database e runtime restano ripetibili in CI.
+
+La revisione dello Step 01 rende esplicita la scelta del daemon Docker locale (named pipe Windows) e usa la porta DB risolta da Compose per il controllo dei conflitti. La readiness PostgreSQL è verificata su TCP. API e web condividono la risoluzione Python delle porte per mantenere coerenti controllo e avvio.

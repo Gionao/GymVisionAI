@@ -33,6 +33,12 @@ foreach ($tool in $checks.Keys) {
     }
 }
 if (Get-Command docker -ErrorAction SilentlyContinue) {
-    docker compose version
-    docker info --format '{{.ServerVersion}}'
+    . "$PSScriptRoot/common.ps1"
+    try {
+        $dockerOptions = Get-LocalDockerOptions
+        Invoke-Checked 'docker' ($dockerOptions + @('compose', 'version'))
+        Invoke-Checked 'docker' ($dockerOptions + @('info', '--format', '{{.ServerVersion}}'))
+    } catch {
+        Write-Warning $_.Exception.Message
+    }
 }

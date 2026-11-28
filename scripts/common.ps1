@@ -12,21 +12,14 @@ function Invoke-Checked {
 }
 
 function Get-ProjectPort {
-    param([string]$Name, [int]$Default)
-    $value = [Environment]::GetEnvironmentVariable($Name)
-    if ($null -eq $value -and (Test-Path -LiteralPath $EnvironmentFile)) {
-        $entry = Get-Content -LiteralPath $EnvironmentFile |
-            Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -Last 1
-        if ($entry) {
-            $value = (($entry -split '=', 2)[1]).Trim().Trim('"', "'")
-        }
+    param([string]$Name)
+    Push-Location (Join-Path $ProjectRoot 'apps/api')
+    try {
+        $port = Invoke-Checked $ApiPython @('-m', 'gymvision_api.settings', $Name)
+        return [int]$port
+    } finally {
+        Pop-Location
     }
-    if ($null -eq $value) { return $Default }
-    $port = 0
-    if (-not [int]::TryParse($value, [ref]$port) -or $port -lt 1 -or $port -gt 65535) {
-        throw "$Name must be a port between 1 and 65535"
-    }
-    return $port
 }
 
 function Assert-PortAvailable {
@@ -42,9 +35,27 @@ function Assert-PortAvailable {
     }
 }
 
+function Get-LocalDockerOptions {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw 'Docker CLI is unavailable on PATH.'
+    }
+    if ($env:DOCKER_HOST -and -not $env:DOCKER_CONTEXT) {
+        $endpoint = $env:DOCKER_HOST
+        $options = @('--host', $endpoint)
+    } else {
+        $context = Invoke-Checked 'docker' @('context', 'show')
+        $endpoint = Invoke-Checked 'docker' @('context', 'inspect', '--format', '{{.Endpoints.docker.Host}}', $context)
+        $options = @('--context', $context)
+    }
+    if ($endpoint -notmatch '^npipe:////\./pipe/[^/\\]+$') {
+        throw 'GymVision requires a local Windows Docker endpoint (named pipe).'
+    }
+    return $options
+}
+
 function Invoke-ProjectCompose {
-    param([string[]]$Arguments)
+    param([string[]]$DockerOptions, [string[]]$Arguments)
     $composeFile = Join-Path $ProjectRoot 'docker-compose.yml'
     $options = @('compose', '--project-name', 'gymvision-ai', '--env-file', $EnvironmentFile, '-f', $composeFile)
-    Invoke-Checked 'docker' ($options + $Arguments)
+    Invoke-Checked 'docker' ($DockerOptions + $options + $Arguments)
 }

@@ -35,3 +35,16 @@ PowerShell richiedeva `RemoteSigned` limitato al processo. Il repository è stat
 `main` e `develop` puntano al commit iniziale, con il bootstrap sul feature branch. Remote assente. Push, PR e CI ospitata non eseguiti. Il testo della [PR verso develop](PR_STEP_01.md) è pronto. Completare verifica DB e review e integrare lo Step 01 in `develop` prima della valutazione dei modelli.
 
 I prompt comparsi in `docs/references/` durante il lavoro sono rimasti locali e fuori dal commit.
+
+### Revisione qualità · 28 novembre 2026
+
+Riletti AGENTS, PDF (23 pagine e SHA-256 corrispondente), specifiche della fase, ADR e stato. Revisionato il diff `develop...feature/01-project-bootstrap`, inclusi script, lockfile e workflow. Lo Step 01 resta **parzialmente accettato**.
+
+- Corrette la risoluzione delle porte fra verifica e avvio, la selezione dell'endpoint Docker locale, l'attesa TCP del DB e la perdita dei traceback nei log JSON. L'arresto ora segnala l'assenza del file di configurazione richiesto.
+- `doctor.ps1`, `setup.ps1` e `test.ps1` rieseguiti su Windows. Il setup ha preservato l'hash di `.env`. Sette test Pytest passati in 0,51 s. Build Angular riuscita in 3,276 s con bundle iniziale di 92,07 kB e trasferimento stimato dal builder di 27,60 kB.
+- Regressioni PowerShell riuscite dopo la correzione del fixture, con CLI Docker simulata soltanto nel processo di test. Verificati rifiuto di endpoint remoti, conflitto di porta, cambio porta a DB attivo, avvio senza ricreazione e comando di arresto limitato a GymVision. Smoke HTTP reale 200 su API e web, log di accesso JSON e listener occupato preservato.
+- `pip check`, audit Python, audit npm di produzione, sintassi PowerShell e validazione statica Compose riusciti. L'audit npm completo termina con 16 voci moderate (due advisory diretti su `glob` e `minimatch` nel tooling CLI). Le dipendenze restano sulla serie Angular 21 LTS.
+- Controllati file tracciati, dimensioni e pattern di segreti e dati identificativi. I soli dati simulati sono nei test. L'endpoint `/health` verifica il processo API e la pagina Angular è informativa. Nessuna inferenza o metrica scientifica misurata.
+- La prova di collegamento alla named pipe Docker non è riuscita. Avvio reale, query SQL e arresto PostgreSQL restano da eseguire con un daemon disponibile. CI ospitata non eseguita. GitHub non ha un remote configurato e il repository non è risultato nella ricerca del namespace autenticato; rimane la bozza locale della PR.
+
+Prima dello Step 02 servono la verifica PostgreSQL, una destinazione GitHub autorizzata, CI verde e approvazione del merge verso `develop`. La revisione si ferma allo Step 01.

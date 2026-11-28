@@ -16,7 +16,7 @@ Nel workspace usato per il bootstrap, Node e npm portatili sono disponibili in `
 4. Avviare `.\scripts\start.ps1 -Service api` e `.\scripts\start.ps1 -Service web` in due terminali. Verificare `http://127.0.0.1:8765/health` e `http://127.0.0.1:4271/`.
 5. Arrestare API e web con Ctrl+C nei rispettivi terminali. Eseguire `.\scripts\stop.ps1` per fermare il solo DB di GymVision preservandone il volume.
 
-Impostare le porte con valori numerici in `.env`, una chiave per riga come in `.env.example`. Le variabili del processo prevalgono. Per riallineare una porta PostgreSQL modificata, fermare prima il servizio e poi riavviarlo. Dopo la prima inizializzazione del volume, la rotazione della password richiede anche la modifica della password del ruolo nel DB.
+Impostare le porte con valori numerici in `.env`, una chiave per riga come in `.env.example`. Le variabili del processo prevalgono. API e web usano lo stesso lettore Python, mentre il controllo della porta DB usa la configurazione risolta da Compose. Gli script Docker selezionano un endpoint locale su named pipe Windows. Per riallineare una porta PostgreSQL modificata, fermare prima il servizio e poi riavviarlo. Conservare `.env` anche per l'arresto tramite Compose. Dopo la prima inizializzazione del volume, la rotazione della password richiede anche la modifica della password del ruolo nel DB.
 
 ## Dipendenze riproducibili
 

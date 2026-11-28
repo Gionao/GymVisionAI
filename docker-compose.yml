@@ -11,7 +11,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "gymvision", "-d", "gymvision"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gymvision", "-d", "gymvision"]
       interval: 3s
       timeout: 3s
       retries: 20

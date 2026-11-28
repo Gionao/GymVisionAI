@@ -1,20 +1,23 @@
-import os
-from pathlib import Path
+import argparse
 
 import uvicorn
-from dotenv import load_dotenv
 
 from .main import LOG_CONFIG, app
-from .settings import read_port
-
-load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+from .settings import API_PORT_KEY, get_project_port
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int)
+    options = parser.parse_args()
+    port = options.port if options.port is not None else get_project_port(API_PORT_KEY)
+    if not 1 <= port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+
     uvicorn.run(
         app,
         host="127.0.0.1",
-        port=read_port(os.environ, "GYMVISION_API_PORT", 8765),
+        port=port,
         log_config=LOG_CONFIG,
     )
 
