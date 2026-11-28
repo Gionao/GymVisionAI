@@ -2,6 +2,8 @@
 
 ## In sviluppo · v0.1.0
 
+- Step 03. Import MP4/MOV, lettura incrementale con PTS e rotazione, limiti e annullamento, proxy H.264 con mapping verso la sorgente e prove su fixture sintetiche.
+
 - Step 02. Contratto pose, adapter CPU per Pose Landmarker Lite e Full e Holistic Solutions, registro con checksum, diagnostica CPU/CUDA per PyTorch e ONNX Runtime e benchmark sintetico.
 
 - Step 01. Inizializzazione del monorepo, API di salute, pagina Angular, lockfile, Compose, script Windows, CI e documentazione operativa.

@@ -6,4 +6,6 @@ La configurazione di sviluppo usa `.env`. Il controllo preventivo legge la stess
 
 Il nucleo pose dello Step 02 vive in `ai/` e usa un ambiente Windows distinto da quello dell'API. Il frame RGB8, la topologia e i metadati di esecuzione sono definiti dal contratto `PoseEstimator`. Gli adapter MediaPipe verificati operano su CPU e dichiarano l'eventuale fallback. Il probe verifica CPU e CUDA nel runtime richiesto con un workload sintetico.
 
-[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md)
+La pipeline video dello Step 03 vive in `video_processing/`. Usa FFprobe per l'ispezione e PyAV per la decodifica incrementale e la scrittura del proxy. Il contratto conserva timestamp di presentazione e trasformazione spaziale indipendentemente dalla posa. [Pipeline video](VIDEO_PIPELINE.md)
+
+[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md) · [ADR-0003](../decisions/ADR-0003-video-pipeline.md)

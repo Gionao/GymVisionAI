@@ -31,6 +31,23 @@ jobs:
           & $python -m ai.download_pose_models
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $python -m unittest ai.test_pose -v
+      - name: Pipeline video su fixture sintetiche
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $directory = New-Item -ItemType Directory -Force .runtime/ffmpeg-ci
+          $archive = Join-Path $directory.FullName 'ffmpeg.7z'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.7z' -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne '92216E5B6B9E4E4163875A9D474BA32F1F2AF625151C0E02011BF4A7DAF5A959') { throw 'Invalid FFmpeg archive SHA-256' }
+          tar -xf $archive -C $directory.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:Path = "$(Join-Path $directory.FullName 'ffmpeg-7.1.1-essentials_build/bin');$env:Path"
+          python -m venv .runtime/video-ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $python = '.runtime/video-ci/Scripts/python.exe'
+          & $python -m pip install -r video_processing/requirements.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $python -m unittest video_processing.test_video -v
   postgres:
     runs-on: ubuntu-24.04
     steps:
