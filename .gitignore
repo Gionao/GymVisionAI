@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 .pytest_cache/
@@ -12,3 +14,12 @@ storage/
 *.pt
 *.pth
 *.onnx
+*.avi
+*.mkv
+*.webm
+*.parquet
+*.safetensors
+*.ckpt
+*.sql.gz
+datasets/raw/
+datasets/private/

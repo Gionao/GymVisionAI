@@ -1,0 +1,19 @@
+name: gymvision-ai
+services:
+  db:
+    image: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_USER: gymvision
+      POSTGRES_DB: gymvision
+      POSTGRES_PASSWORD: ${GYMVISION_DB_PASSWORD:?Run scripts/setup.ps1 first}
+    ports:
+      - "127.0.0.1:${GYMVISION_DB_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gymvision", "-d", "gymvision"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:
