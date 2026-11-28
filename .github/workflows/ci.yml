@@ -1,0 +1,38 @@
+name: Bootstrap
+on:
+  push:
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.3'
+      - shell: powershell
+        run: .\scripts\setup.ps1
+      - shell: powershell
+        run: .\scripts\test.ps1
+  postgres:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Avvio e verifica PostgreSQL
+        run: |
+          export GYMVISION_DB_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$GYMVISION_DB_PASSWORD"
+          docker compose config --quiet
+          docker compose up -d --wait --wait-timeout 90
+          docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U gymvision -d gymvision -v ON_ERROR_STOP=1 -c "SELECT 1"'
+      - name: Pulizia del runner
+        if: always()
+        env:
+          GYMVISION_DB_PASSWORD: cleanup
+        run: docker compose down --volumes
