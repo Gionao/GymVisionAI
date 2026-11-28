@@ -1,5 +1,13 @@
 # Stato del progetto
 
+## 28 novembre 2026 · Fase 01 / Step 02
+
+Step 01 integrato in `develop` con il merge `ce926f8` della PR #1. Il bootstrap ha superato i job CI Windows e PostgreSQL, che ha eseguito `SELECT 1` sul runner Linux. La prova Docker nativa sul PC Windows resta aperta.
+
+Step 02 implementato su `feature/02-model-evaluation`. Pose Lite, Full e Holistic Solutions hanno eseguito inferenze reali su CPU. Sette test di contratto e smoke sono passati. Il calcolo di prova è riuscito su CPU e CUDA con PyTorch 2.7.1+cu128 e ONNX Runtime 1.22.0. Il profilo ONNX conferma il provider effettivo. Il fallback pose da GPU a CPU è esplicito e testato.
+
+I benchmark sintetici e il confronto documentale dei candidati sono pubblicati nel [rapporto di valutazione](research/POSE_MODEL_EVALUATION.md). Restano aperte accuratezza ginnica, rilevamento positivo delle mani e prestazioni della posa su GPU. Holistic Tasks è bloccato da un arresto nativo. Per lo Step 03 serve l'integrazione dello Step 02 in `develop`.
+
 ## 28 novembre 2026 · Fase 01 / Step 01
 
 Bootstrap implementato in `C:\Project\GymVision` sul branch `feature/01-project-bootstrap`. Accettazione parziale per l'avvio effettivo del DB e per le verifiche GitHub. Il workspace iniziale era vuoto, senza AGENTS, ADR o stato precedenti. Il [PDF tecnico](reference/README.md) è stato consultato e il perimetro del prompt governa la release.
