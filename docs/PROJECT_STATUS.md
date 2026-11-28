@@ -1,5 +1,11 @@
 # Stato del progetto
 
+## 28 novembre 2026 · Fase 01 / Step 05
+
+Step 04 integrato in `develop` con il merge `5368dca` della PR #4. Il branch `feature/05-backend-persistence` aggiunge revisione Alembic, API v1, upload e download locali, consensi, storico, WebSocket degli stati e worker PostgreSQL a slot singolo.
+
+Su Windows sono passati 12 test API/locali, regressioni PowerShell, build Angular e `pip check`. Alembic ha generato il DDL offline. I 3 test PostgreSQL richiedono il database Compose dedicato e vengono eseguiti nella CI su runner effimero. Il daemon Docker locale resta indisponibile. Il PDF tecnico di 23 pagine è stato letto con digest corrispondente al riferimento. [Contratti e avvio](architecture/BACKEND_PERSISTENCE.md)
+
 ## 28 novembre 2026 · Fase 01 / Step 04
 
 Step 03 integrato in `develop` con il merge `238d760` della PR #3. Il branch `feature/04-pose-tracking` collega il lettore video agli adapter Pose Lite, Full e Holistic CPU e produce Parquet, overlay MP4 e mapping temporale e spaziale. I segnali di qualità distinguono misure ed euristiche. Lo smoothing opzionale preserva i punti grezzi.

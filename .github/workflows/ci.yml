@@ -60,6 +60,20 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.10'
+      - name: Dipendenze per le integrazioni backend
+        run: |
+          python -m venv .runtime/tracking
+          .runtime/tracking/bin/python -m pip install -r pose_tracking/requirements.txt
+          .runtime/tracking/bin/python -m pip install --require-hashes -r apps/api/requirements.lock
+          .runtime/tracking/bin/python -m ai.download_pose_models
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffprobe -version | sed -n '1p'
       - name: Avvio e verifica PostgreSQL
         run: |
           export GYMVISION_DB_PASSWORD="$(openssl rand -hex 32)"
@@ -67,6 +81,18 @@ jobs:
           docker compose config --quiet
           docker compose up -d --wait --wait-timeout 90
           docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U gymvision -d gymvision -v ON_ERROR_STOP=1 -c "SELECT 1"'
+          echo "GYMVISION_DB_PASSWORD=$GYMVISION_DB_PASSWORD" >> "$GITHUB_ENV"
+      - name: Migrazioni e integrazione API, coda e worker
+        env:
+          GYMVISION_POSTGRES_TESTS: '1'
+          PYTHONPATH: 'apps/api:.'
+        run: |
+          python_path=.runtime/tracking/bin/python
+          "$python_path" -m alembic -c apps/api/alembic.ini upgrade head
+          "$python_path" -m alembic -c apps/api/alembic.ini downgrade base
+          "$python_path" -m alembic -c apps/api/alembic.ini upgrade head
+          "$python_path" -m alembic -c apps/api/alembic.ini upgrade head
+          "$python_path" -m pytest apps/api/tests/test_backend.py apps/api/tests/test_postgres.py -q
       - name: Pulizia del runner
         if: always()
         env:

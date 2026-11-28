@@ -2,6 +2,8 @@
 
 ## In sviluppo · v0.1.0
 
+- Step 05. Persistenza PostgreSQL e migrazioni Alembic, API v1 locale, upload limitato, consensi, download e worker con coda persistente, recupero e WebSocket di stato.
+
 - Step 04. Pipeline pose su MP4/MOV, tracking temporaneo con ROI e reset, segnali di qualità con provenienza, export Parquet e overlay sincronizzato.
 
 - Step 03. Import MP4/MOV, lettura incrementale con PTS e rotazione, limiti e annullamento, proxy H.264 con mapping verso la sorgente e prove su fixture sintetiche.

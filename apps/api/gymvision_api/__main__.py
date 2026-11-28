@@ -17,6 +17,7 @@ def main() -> None:
     uvicorn.run(
         app,
         host="127.0.0.1",
+        proxy_headers=False,
         port=port,
         log_config=LOG_CONFIG,
     )

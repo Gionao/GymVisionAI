@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('db', 'api', 'web')]
+    [ValidateSet('db', 'api', 'worker', 'web')]
     [string]$Service
 )
 
@@ -39,6 +39,14 @@ switch ($Service) {
         Push-Location (Join-Path $ProjectRoot 'apps/api')
         try {
             Invoke-Checked $ApiPython @('-m', 'gymvision_api', '--port', "$port")
+        } finally {
+            Pop-Location
+        }
+    }
+    'worker' {
+        Push-Location (Join-Path $ProjectRoot 'apps/api')
+        try {
+            Invoke-Checked $ApiPython @('-m', 'gymvision_api.worker')
         } finally {
             Pop-Location
         }

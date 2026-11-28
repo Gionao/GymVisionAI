@@ -1,0 +1,149 @@
+"""Integration against the dedicated GymVision Compose database only."""
+from dataclasses import replace
+import os
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+import pytest
+from sqlalchemy import insert, text
+from sqlalchemy.exc import IntegrityError
+from starlette.websockets import WebSocketDisconnect
+
+from gymvision_api.database import BackendSettings
+from gymvision_api.main import create_app
+from gymvision_api.schema_v1 import LOCAL_ORG, athletes, consents, organizations
+from gymvision_api.worker import WORKER_LOCK, WorkerBusy, claim, run_worker, should_stop
+
+pytestmark = pytest.mark.skipif(os.environ.get("GYMVISION_POSTGRES_TESTS") != "1",
+                                reason="Dedicated PostgreSQL integration not requested")
+BINARY = {"content-type": "application/octet-stream"}
+
+
+@pytest.fixture
+def backend(tmp_path):
+    settings = replace(BackendSettings.load(), storage=tmp_path / "storage", max_upload_bytes=1_000_000)
+    with TestClient(create_app(settings), base_url="http://127.0.0.1:8765",
+                    client=("127.0.0.1", 45000)) as client:
+        yield settings, client
+    settings.engine.dispose()
+
+
+def create_video(backend, tmp_path):
+    from pose_tracking.test_pose_tracking import make_video
+
+    _, client = backend
+    athlete = client.post("/api/v1/athletes", json={
+        "pseudonym": f"fixture-{uuid4()}", "adult_test": True}).json()["id"]
+    source = tmp_path / "fixture.mov"
+    make_video(source)
+    query = {"filename": source.name, "athlete_id": athlete}
+    assert client.post("/api/v1/videos", params=query, content=b"x", headers=BINARY).status_code == 409
+    assert client.post(f"/api/v1/athletes/{athlete}/consents", json={"granted": True}).status_code == 201
+    assert client.post("/api/v1/videos", params=query, content=b"x", headers=BINARY).status_code == 422
+    original = source.read_bytes()
+    uploaded = client.post("/api/v1/videos", params=query, content=original, headers=BINARY)
+    assert uploaded.status_code == 201, uploaded.text
+    repeated = client.post("/api/v1/videos", params=query, content=original, headers=BINARY)
+    assert repeated.status_code == 200 and repeated.json()["id"] == uploaded.json()["id"]
+    return athlete, uploaded.json()["id"], original
+
+
+def enqueue(client, video, key=None, **extra):
+    response = client.post("/api/v1/analyses", json={"video_id": video, **extra},
+                           headers={"Idempotency-Key": key} if key else {})
+    assert response.status_code == 202, response.text
+    assert response.headers["Location"].endswith(response.json()["id"])
+    return response.json()["id"]
+
+
+def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
+    settings, client = backend
+    assert client.get("/api/v1/health").json()["database"] == "ready"
+    camera = client.post("/api/v1/cameras", json={"label": f"fixture-{uuid4()}", "kind": "virtual"})
+    assert camera.status_code == 201
+    camera_id = camera.json()["id"]
+    assert client.put(f"/api/v1/cameras/{camera_id}", json={
+        "label": camera.json()["label"], "kind": "virtual", "enabled": False}).json()["enabled"] is False
+    athlete, video, original = create_video(backend, tmp_path)
+    key = str(uuid4())
+    job = enqueue(client, video, key, max_edge=320, requested_device="gpu", allow_cpu_fallback=True)
+    assert enqueue(client, video, max_edge=320, requested_device="gpu", allow_cpu_fallback=True) == job
+    conflict = client.post("/api/v1/analyses", json={"video_id": video}, headers={"Idempotency-Key": key})
+    assert conflict.status_code == 409
+    run_worker(settings, once=True)
+    result = client.get(f"/api/v1/analyses/{job}/results").json()
+    assert result["job"]["state"] == "completed", result["run"]["error_code"]
+    assert result["run"]["runtime"]["effective_device"] == "cpu"
+    assert result["run"]["runtime"]["requested_device"] == "gpu"
+    assert result["run"]["schema_id"] and result["run"]["duration_ms"] >= 0
+    assert len(result["artifacts"]) == 3
+    ranged = client.get(f"/api/v1/videos/{video}/download", headers={"range": "bytes=0-9"})
+    assert ranged.status_code == 206 and ranged.content == original[:10]
+    artifact = next(item for item in result["artifacts"] if item["kind"] == "landmarks")
+    path = f"/api/v1/analyses/{job}/artifacts/{artifact['id']}"
+    download = client.get(path)
+    assert download.status_code == 200 and download.content.startswith(b"PAR1")
+    assert download.headers["cache-control"] == "no-store"
+    socket_url = f"ws://127.0.0.1:8765/ws/analyses/{job}"
+    with client.websocket_connect(socket_url, headers={"origin": "http://127.0.0.1:4271"}) as socket:
+        assert socket.receive_json()["state"] == "completed"
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect(socket_url, headers={"origin": "https://outside.invalid"}):
+            pass
+    assert client.get("/api/v1/analyses").json()[0]["id"] == job
+    assert client.post(f"/api/v1/athletes/{athlete}/consents", json={"granted": False}).status_code == 201
+    assert client.get(path).status_code == 409
+    assert video not in [item["id"] for item in client.get("/api/v1/videos").json()]
+    assert client.delete(f"/api/v1/videos/{video}").status_code == 204
+
+
+def test_lease_recovery_retry_cancel_and_single_slot(backend, tmp_path):
+    settings, client = backend
+    _, video, _ = create_video(backend, tmp_path)
+    key = str(uuid4())
+    interrupted = enqueue(client, video, key)
+    with settings.engine.begin() as connection:
+        stale = claim(connection, "synthetic-crash-test")
+        assert str(stale["id"]) == interrupted
+    run_worker(settings, once=True)
+    detail = client.get(f"/api/v1/analyses/{interrupted}/results").json()
+    assert detail["job"]["state"] == "interrupted"
+    assert detail["run"]["error_code"] == "worker_interrupted"
+    assert enqueue(client, video, key) == interrupted
+    queued = enqueue(client, video)
+    assert queued != interrupted
+    assert client.post(f"/api/v1/analyses/{queued}/cancel").json()["state"] == "cancelled"
+    running = enqueue(client, video)
+
+    def cancel_executor(settings, connection, job):
+        with connection.begin():
+            assert not should_stop(connection, job)
+        assert client.get(f"/api/v1/analyses/{running}").json()["heartbeat_at"]
+        cancellation = client.post(f"/api/v1/analyses/{running}/cancel").json()
+        assert cancellation["state"] == "running" and cancellation["cancel_requested"]
+        with connection.begin():
+            assert should_stop(connection, job)
+        return "cancelled", None, {}
+
+    run_worker(settings, once=True, executor=cancel_executor)
+    assert client.get(f"/api/v1/analyses/{running}").json()["state"] == "cancelled"
+    with settings.engine.connect() as connection:
+        connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": WORKER_LOCK})
+        try:
+            with pytest.raises(WorkerBusy):
+                run_worker(settings, once=True)
+        finally:
+            connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": WORKER_LOCK})
+
+
+def test_foreign_organization_is_hidden_and_fk_rejects_cross_scope(backend):
+    settings, client = backend
+    org, athlete = uuid4(), uuid4()
+    with settings.engine.begin() as connection:
+        connection.execute(insert(organizations).values(id=org, slug=f"fixture-{org}"))
+        connection.execute(insert(athletes).values(id=athlete, organization_id=org, pseudonym="fixture-other"))
+    assert client.get(f"/api/v1/athletes/{athlete}/consents").status_code == 404
+    assert str(athlete) not in [entry["id"] for entry in client.get("/api/v1/athletes").json()]
+    with pytest.raises(IntegrityError), settings.engine.begin() as connection:
+        connection.execute(insert(consents).values(
+            organization_id=LOCAL_ORG, athlete_id=athlete, granted=True))
