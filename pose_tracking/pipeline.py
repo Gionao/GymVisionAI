@@ -166,6 +166,7 @@ class PosePipeline:
             check_cancel(cancel)
             (bundle / "mapping.json").write_text(
                 json.dumps({"mapping": asdict(mapping), "schema_id": schema.schema_id,
+                            "model": asdict(model),
                             "video_summary": asdict(reader.summary)}, default=str, indent=2),
                 encoding="utf-8")
             check_cancel(cancel)
