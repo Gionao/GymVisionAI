@@ -16,3 +16,5 @@ Consultare [installazione](docs/DEVELOPMENT_SETUP.md), [architettura](docs/archi
 Per ispezionare MP4/MOV e generare un proxy, consultare i comandi della [pipeline video](docs/architecture/VIDEO_PIPELINE.md).
 
 Per elaborare un filmato con stima pose, tracking, Parquet e overlay, consultare la [pipeline pose](docs/architecture/POSE_TRACKING.md).
+
+Per migrare PostgreSQL e usare API v1, coda e worker, consultare [backend e persistenza](docs/architecture/BACKEND_PERSISTENCE.md).

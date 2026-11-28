@@ -1,6 +1,6 @@
 # Architettura
 
-FastAPI e Angular girano nativamente su Windows e ascoltano su loopback. L'endpoint `GET /health` verifica il processo API. PostgreSQL è un servizio indipendente, verificato con healthcheck Compose, e in questo step l'API non apre connessioni al DB. Il volume e la rete appartengono al progetto Compose `gymvision-ai`. Le porte predefinite sono 8765, 4271 e 55432.
+FastAPI e Angular girano nativamente su Windows e ascoltano su loopback. L'endpoint `GET /health` verifica il processo API e `GET /api/v1/health` verifica la revisione del database. PostgreSQL è un servizio indipendente verificato con healthcheck Compose. Il volume e la rete appartengono al progetto Compose `gymvision-ai`. Le porte predefinite sono 8765, 4271 e 55432.
 
 La configurazione di sviluppo usa `.env`. Il controllo preventivo legge la stessa porta usata da API, web o Compose. Gli script Docker operano tramite una named pipe locale. L'healthcheck PostgreSQL usa TCP per attendere il server che accetta connessioni dopo l'inizializzazione. L'API emette log JSON con data UTC, livello, logger e messaggio e include il traceback in caso di eccezione registrata. La scelta del backend di inferenza, i contratti dei dati e le migrazioni verranno valutati negli step pertinenti.
 
@@ -10,4 +10,6 @@ La pipeline video dello Step 03 vive in `video_processing/`. Usa FFprobe per l'i
 
 La pipeline dello Step 04 vive in `pose_tracking/` e connette lettura video, adapter, tracking temporaneo ed esportazione. Parquet e overlay derivano dagli stessi frame e preservano il mapping alla sorgente. [Pipeline pose](POSE_TRACKING.md)
 
-[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md) · [ADR-0003](../decisions/ADR-0003-video-pipeline.md) · [ADR-0004](../decisions/ADR-0004-pose-tracking.md)
+Lo Step 05 aggiunge API v1 e persistenza PostgreSQL con SQLAlchemy e Alembic. Il worker locale applica gli adapter pose in un processo separato e pubblica metadati e riferimenti ai file dopo l'esecuzione. [Backend e persistenza](BACKEND_PERSISTENCE.md)
+
+[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md) · [ADR-0003](../decisions/ADR-0003-video-pipeline.md) · [ADR-0004](../decisions/ADR-0004-pose-tracking.md) · [ADR-0005](../decisions/ADR-0005-backend-persistence.md)
