@@ -72,7 +72,7 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
     assert conflict.status_code == 409
     run_worker(settings, once=True)
     result = client.get(f"/api/v1/analyses/{job}/results").json()
-    assert result["job"]["state"] == "completed", result
+    assert result["job"]["state"] == "completed", result["run"]["error_code"]
     assert result["run"]["runtime"]["effective_device"] == "cpu"
     assert result["run"]["runtime"]["requested_device"] == "gpu"
     assert result["run"]["schema_id"] and result["run"]["duration_ms"] >= 0

@@ -37,7 +37,7 @@ class BackendSettings:
         return cls(env.get("GYMVISION_DB_PASSWORD", ""), db_port,
                    Path(env.get("GYMVISION_STORAGE", ROOT / "storage")).resolve(), limit,
                    env.get("GYMVISION_FFPROBE", "ffprobe"),
-                   Path(env.get("GYMVISION_POSE_PYTHON", default_interpreter)).resolve(), origins)
+                   Path(os.path.abspath(env.get("GYMVISION_POSE_PYTHON", default_interpreter))), origins)
 
     @cached_property
     def engine(self):

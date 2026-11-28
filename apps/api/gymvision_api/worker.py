@@ -161,6 +161,7 @@ def execute(settings, connection, job):
                 except subprocess.TimeoutExpired:
                     continue
             if process.returncode:
+                LOGGER.warning("Pose process exited with %d for job %s", process.returncode, job["id"])
                 return "failed", "pose_process_failed", {}
         finally:
             if process.poll() is None:
