@@ -8,4 +8,6 @@ Il nucleo pose dello Step 02 vive in `ai/` e usa un ambiente Windows distinto da
 
 La pipeline video dello Step 03 vive in `video_processing/`. Usa FFprobe per l'ispezione e PyAV per la decodifica incrementale e la scrittura del proxy. Il contratto conserva timestamp di presentazione e trasformazione spaziale indipendentemente dalla posa. [Pipeline video](VIDEO_PIPELINE.md)
 
-[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md) · [ADR-0003](../decisions/ADR-0003-video-pipeline.md)
+La pipeline dello Step 04 vive in `pose_tracking/` e connette lettura video, adapter, tracking temporaneo ed esportazione. Parquet e overlay derivano dagli stessi frame e preservano il mapping alla sorgente. [Pipeline pose](POSE_TRACKING.md)
+
+[ADR-0001](../decisions/ADR-0001-architecture.md) · [ADR-0002](../decisions/ADR-0002-pose-runtime.md) · [ADR-0003](../decisions/ADR-0003-video-pipeline.md) · [ADR-0004](../decisions/ADR-0004-pose-tracking.md)
