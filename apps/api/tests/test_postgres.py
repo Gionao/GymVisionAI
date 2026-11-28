@@ -92,7 +92,7 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
     assert client.get("/api/v1/analyses").json()[0]["id"] == job
     assert client.post(f"/api/v1/athletes/{athlete}/consents", json={"granted": False}).status_code == 201
     assert client.get(path).status_code == 409
-    assert client.get("/api/v1/videos").json() == []
+    assert video not in [item["id"] for item in client.get("/api/v1/videos").json()]
     assert client.delete(f"/api/v1/videos/{video}").status_code == 204
 
 

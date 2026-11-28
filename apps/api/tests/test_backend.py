@@ -1,11 +1,14 @@
 """Local access and persistence contracts without a configured database."""
 from dataclasses import replace
+from datetime import datetime, timezone
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.schema import CreateTable
 from sqlalchemy.dialects import postgresql
 
+from gymvision_api.contracts import CameraView
 from gymvision_api.database import BackendSettings
 from gymvision_api.main import create_app
 from gymvision_api.schema_v1 import SCHEMAS, metadata
@@ -28,6 +31,10 @@ def test_structured_database_failure_models_and_openapi(client):
     schema = client.get("/openapi.json").json()
     assert "/api/v1/analyses/{job_id}/artifacts/{artifact_id}" in schema["paths"]
     assert schema["paths"]["/api/v1/videos"]["post"]["requestBody"]["required"]
+    camera = CameraView.model_validate({"id": uuid4(), "created_at": datetime.now(timezone.utc),
+                                        "organization_id": uuid4(), "label": "fixture",
+                                        "kind": "virtual", "enabled": True})
+    assert "organization_id" not in camera.model_dump()
 
 
 def test_peer_guard_and_cors(client):

@@ -53,6 +53,7 @@ class CameraInput(Input):
 
 
 class CameraView(CameraInput):
+    model_config = ConfigDict(extra="ignore")
     id: UUID
     created_at: datetime
 
