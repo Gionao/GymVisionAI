@@ -1,5 +1,11 @@
 # Stato del progetto
 
+## 28 novembre 2026 · Fase 01 / Step 03
+
+Step 02 integrato in `develop` con il merge `a6986cb` della PR #2. Il branch `feature/03-video-processing` aggiunge probe MP4/MOV, lettura incrementale RGB24 su CPU, limiti, checksum e proxy MP4 H.264 con mapping temporale e spaziale.
+
+Su Windows sono passati 8 test video, incluso HEVC, con timeline e PTS confrontati con FFprobe. Edge headless ha decodificato un frame del proxy sintetico. Sono passati anche i 7 test API, i 7 test pose, le regressioni PowerShell e la build Angular. Restano da provare i filmati iPhone slow motion autorizzati e altre combinazioni di codec, metadati e browser. Per lo Step 04 serve l'integrazione dello Step 03 in `develop`. [Pipeline e misure](architecture/VIDEO_PIPELINE.md)
+
 ## 28 novembre 2026 · Fase 01 / Step 02
 
 Step 01 integrato in `develop` con il merge `ce926f8` della PR #1. Il bootstrap ha superato i job CI Windows e PostgreSQL, che ha eseguito `SELECT 1` sul runner Linux. La prova Docker nativa sul PC Windows resta aperta.
