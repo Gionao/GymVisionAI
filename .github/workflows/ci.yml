@@ -20,6 +20,17 @@ jobs:
         run: .\scripts\setup.ps1
       - shell: powershell
         run: .\scripts\test.ps1
+      - name: Smoke dei modelli pose su CPU
+        shell: powershell
+        run: |
+          python -m venv .runtime/pose-ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $python = '.runtime/pose-ci/Scripts/python.exe'
+          & $python -m pip install -r ai/requirements-pose.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $python -m ai.download_pose_models
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $python -m unittest ai.test_pose -v
   postgres:
     runs-on: ubuntu-24.04
     steps:

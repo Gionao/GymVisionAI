@@ -1,0 +1,109 @@
+[
+  {
+    "id": "mediapipe-pose-lite",
+    "version": "float16/1",
+    "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+    "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+    "code_license": "Apache-2.0",
+    "weights_license": "Licenza specifica dei pesi non confermata; non redistribuire",
+    "data_restrictions": "Provenienza e condizioni del training da confermare; fixture sintetiche per le prove locali",
+    "format": "blazepose-33",
+    "profiles": [
+      "body"
+    ],
+    "backend": "MediaPipe Tasks CPU",
+    "status": "integrated"
+  },
+  {
+    "id": "mediapipe-pose-full",
+    "version": "float16/1",
+    "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+    "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+    "code_license": "Apache-2.0",
+    "weights_license": "Licenza specifica dei pesi non confermata; non redistribuire",
+    "data_restrictions": "Provenienza e condizioni del training da confermare; fixture sintetiche per le prove locali",
+    "format": "blazepose-33",
+    "profiles": [
+      "body"
+    ],
+    "backend": "MediaPipe Tasks CPU",
+    "status": "integrated"
+  },
+  {
+    "id": "mediapipe-holistic-legacy",
+    "version": "0.10.21",
+    "url": "https://files.pythonhosted.org/packages/b7/79/b77808f8195f229ef0c15875540dfdd36724748a4b3de53d993f23336839/mediapipe-0.10.21-cp312-cp312-win_amd64.whl",
+    "sha256": "d07b5e69308411161286ea4e48be2ea3e9ab62745143fcb0cb4acced0517e341",
+    "code_license": "Apache-2.0",
+    "weights_license": "Inclusi nella wheel Apache-2.0; termini specifici dei singoli asset da confermare",
+    "data_restrictions": "Provenienza e condizioni del training da confermare",
+    "format": "holistic-legacy-543",
+    "profiles": [
+      "wholebody",
+      "high_detail"
+    ],
+    "backend": "MediaPipe Solutions CPU",
+    "status": "integrated",
+    "assets": {
+      "holistic_landmark/holistic_landmark_cpu.binarypb": "c1da3ea92cd0dfaeb35a1b3863a3a34202c6f4beffe410eff4a337569c808fbd",
+      "pose_detection/pose_detection.tflite": "9ba9dd3d42efaaba86b4ff0122b06f29c4122e756b329d89dca1e297fd8f866c",
+      "pose_landmark/pose_landmark_full.tflite": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+      "face_detection/face_detection_short_range.tflite": "bbff11cebd1eb27a1e004cae0b0e63ec8c551cbf34a4451148b4908b8db3eca8",
+      "face_landmark/face_landmark.tflite": "1055cb9d4a9ca8b8c688902a3a5194311138ba256bcc94e336d8373a5f30c814",
+      "holistic_landmark/hand_recrop.tflite": "67d996ce96f9d36fe17d2693022c6da93168026ab2f028f9e2365398d8ac7d5d",
+      "hand_landmark/hand_landmark_full.tflite": "11c272b891e1a99ab034208e23937a8008388cf11ed2a9d776ed3d01d0ba00e3"
+    }
+  },
+  {
+    "id": "mediapipe-holistic",
+    "version": "float16/1",
+    "url": "https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/1/holistic_landmarker.task",
+    "sha256": "e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8",
+    "code_license": "Apache-2.0",
+    "weights_license": "Licenza specifica dei pesi non confermata; non redistribuire",
+    "data_restrictions": "Provenienza e condizioni del training da confermare; fixture sintetiche per le prove locali",
+    "format": "holistic-553",
+    "profiles": [
+      "wholebody",
+      "high_detail"
+    ],
+    "backend": "MediaPipe Tasks CPU (native crash on fixture)",
+    "status": "blocked"
+  },
+  {
+    "id": "rtmw-wholebody",
+    "version": null,
+    "url": "https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose",
+    "sha256": null,
+    "code_license": "Apache-2.0",
+    "weights_license": "Da verificare sul checkpoint selezionato",
+    "data_restrictions": "Verificare le condizioni delle annotazioni e delle immagini dei dataset del checkpoint",
+    "format": "COCO WholeBody 133",
+    "backend": "ONNX Runtime tramite RTMLib",
+    "status": "candidate"
+  },
+  {
+    "id": "dwpose",
+    "version": null,
+    "url": "https://github.com/IDEA-Research/DWPose",
+    "sha256": null,
+    "code_license": "Apache-2.0",
+    "weights_license": "Da verificare sul checkpoint selezionato",
+    "data_restrictions": "Verificare le condizioni delle annotazioni e delle immagini dei dataset del checkpoint",
+    "format": "COCO WholeBody 133",
+    "backend": "ONNX Runtime tramite RTMLib",
+    "status": "candidate"
+  },
+  {
+    "id": "vitpose",
+    "version": null,
+    "url": "https://github.com/ViTAE-Transformer/ViTPose",
+    "sha256": null,
+    "code_license": "Apache-2.0",
+    "weights_license": "Da verificare sul checkpoint selezionato",
+    "data_restrictions": "Verificare le condizioni delle annotazioni e delle immagini dei dataset del checkpoint",
+    "format": "COCO 17 o WholeBody secondo checkpoint",
+    "backend": "PyTorch/MMCV",
+    "status": "candidate"
+  }
+]

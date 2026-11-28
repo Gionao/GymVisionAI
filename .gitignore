@@ -14,6 +14,8 @@ storage/
 *.pt
 *.pth
 *.onnx
+*.task
+*.tflite
 *.avi
 *.mkv
 *.webm
