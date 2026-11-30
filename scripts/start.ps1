@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('db', 'api', 'worker', 'web')]
+    [ValidateSet('db', 'migrate', 'api', 'worker', 'web', 'live')]
     [string]$Service
 )
 
@@ -32,6 +32,30 @@ switch ($Service) {
             $options += '--no-recreate'
         }
         Invoke-ProjectCompose $DockerOptions ($options + 'db')
+    }
+    'migrate' {
+        Push-Location (Join-Path $ProjectRoot 'apps/api')
+        try {
+            Invoke-Checked $ApiPython @('-m', 'alembic', 'upgrade', 'head')
+        } finally {
+            Pop-Location
+        }
+    }
+    'live' {
+        if (-not (Test-Path -LiteralPath $RuntimePython)) {
+            throw 'Run scripts/setup.ps1 -WithRuntime before starting live capture.'
+        }
+        $port = 8016
+        if ($env:GYMVISION_LIVE_PORT -and (-not [int]::TryParse($env:GYMVISION_LIVE_PORT, [ref]$port) -or $port -lt 1 -or $port -gt 65535)) {
+            throw 'GYMVISION_LIVE_PORT must be between 1 and 65535.'
+        }
+        Assert-PortAvailable $port
+        Push-Location $ProjectRoot
+        try {
+            Invoke-Checked $RuntimePython @('-m', 'live_capture', '--port', "$port")
+        } finally {
+            Pop-Location
+        }
     }
     'api' {
         $port = Get-ProjectPort 'GYMVISION_API_PORT'

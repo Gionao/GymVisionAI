@@ -59,6 +59,10 @@ def create_app(settings: BackendSettings | None = None):
         if request.url.path.startswith(("/api/v1", "/ws/")) and not peer_allowed(request, app.state.backend):
             return error_response(403, "local_access_only", "Accesso consentito soltanto da origini locali")
         response = await call_next(request)
+        route = request.scope.get("route")
+        logging.getLogger("gymvision.access").info(
+            "%s %s %s", request.method, getattr(route, "path", "<unmatched>"), response.status_code,
+        )
         if request.url.path.startswith("/api/v1/"):
             response.headers["Cache-Control"] = "no-store"
         return response
