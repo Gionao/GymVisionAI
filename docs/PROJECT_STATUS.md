@@ -10,7 +10,7 @@ Accettazione parziale. Windows rileva la camera integrata, ma la cattura hardwar
 
 ### Verifica aggiuntiva · 30 novembre 2026
 
-Con Docker attivo, ciclo Alembic e suite Windows completati su PostgreSQL 16.16 in un progetto Compose temporaneo. Passati 49 test e 11 subtest, inclusi persistenza della sessione live, revoca del consenso e decodifica MPEG-TS sintetica. Verificato anche il flusso WebRTC dalla pagina HTTPS in Edge con camera simulata. DirectShow ha enumerato i dispositivi senza acquisire immagini. iPhone 13 con Safari verificato su LAN con registrazione, posa e revoca. Verificata anche la webcam integrata Acer a 640 × 480 e 29,7 FPS osservati, con registrazione, posa e riapertura. Restano Samsung Galaxy e le altre camere. [Evidenze e matrice](architecture/LIVE_CAPTURE.md)
+Con Docker attivo, ciclo Alembic e suite Windows completati su PostgreSQL 16.16 in un progetto Compose temporaneo. Passati 49 test e 11 subtest, inclusi persistenza della sessione live, revoca del consenso e decodifica MPEG-TS sintetica. Verificato anche il flusso WebRTC dalla pagina HTTPS in Edge con camera simulata. DirectShow ha enumerato i dispositivi senza acquisire immagini. iPhone 13 con Safari verificato su LAN con registrazione, posa e revoca. Verificata anche la webcam integrata Acer a 640 × 480 e 29,7 FPS osservati, con registrazione, posa e riapertura. Sul Galaxy con Chrome sono riusciti pairing, ricezione, posa e revoca. La registrazione si è interrotta al cambio di risoluzione. Samsung Internet resta non testato. [Evidenze e matrice](architecture/LIVE_CAPTURE.md)
 
 ## 28 novembre 2026 · Fase 01 / Step 05
 

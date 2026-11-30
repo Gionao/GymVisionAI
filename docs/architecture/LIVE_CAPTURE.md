@@ -50,6 +50,8 @@ La prova su iPhone 13 con Safari ha ricevuto 50 frame a 360 × 640 e 25,0 FPS os
 
 La webcam integrata ACER HD User Facing, indice DirectShow 0, ha consegnato 51 frame a 640 × 480 e 29,7 FPS osservati con 30 FPS richiesti. La registrazione ha scritto 44 frame senza scarti di coda, con PTS MP4 identici a quelli della timeline. La posa ha elaborato 11 campioni e ne ha saltati 32 al checkpoint. Anteprima, overlay, coordinate, pubblicazione dell'MP4, rilascio e riapertura con nuovi frame sono stati verificati. Il driver non esponeva un conteggio delle perdite della sorgente.
 
+La prova su Samsung Galaxy con Chrome per Android ha verificato pairing, ricezione video, inferenza progressiva e revoca. Nei risultati della posa sono comparse tre risoluzioni nel corso della stessa sessione (720 × 1280, 540 × 960 e 360 × 640). Al checkpoint il PC aveva ricevuto 372 frame a 17,5 FPS osservati, con zero scarti dalla coda WebRTC e zero pacchetti RTP persi nel campionamento. La posa aveva elaborato 148 campioni. La registrazione si è fermata dopo 16 frame al cambio di dimensioni e l'MP4 non è stato pubblicato nel catalogo. Restano da verificare la registrazione dopo la stabilizzazione del flusso e la gestione del cambio di modalità durante la registrazione. Modello Galaxy e versioni di Android e Chrome non rilevati.
+
 ## Matrice e verifica manuale
 
 | Sorgente | Stato | Evidenza o verifica rimanente |
@@ -59,7 +61,7 @@ La webcam integrata ACER HD User Facing, indice DirectShow 0, ha consegnato 51 f
 | Edge 158.0.4370.45 su Windows | Verificato | Camera simulata, HTTPS con chiave pubblica associata al certificato di test, WebRTC senza tracce audio e revoca |
 | iPhone 13 con Safari | Verificato | LAN e CA di test, stream 360 × 640, registrazione, posa progressiva e revoca |
 | Samsung Galaxy con Samsung Internet | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
-| Samsung Galaxy con Chrome | Non testato | Prova separata sullo stesso dispositivo |
+| Samsung Galaxy con Chrome | Verifica parziale | Pairing, ricezione, posa e revoca riusciti. Il cambio di risoluzione ha interrotto la registrazione |
 | ACER HD User Facing, webcam integrata | Verificato | DirectShow 0, 640 × 480, 29,7 FPS osservati, registrazione, posa e riapertura |
 | USB, virtuale, scheda di acquisizione | Non testato | Enumerate NVIDIA Broadcast e OBS Virtual Camera, acquisizione da provare |
 | HTTP MPEG-TS | Sperimentale | Decodifica di 8 frame sintetici MPEG-TS e blocco redirect verificati. Camera IP reale da provare |
