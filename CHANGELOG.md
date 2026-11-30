@@ -2,6 +2,8 @@
 
 ## In sviluppo · v0.1.0
 
+- Step 09. Catalogo dataset versionato, autorizzazioni per finalità, revoche, esportazioni per annotazione e benchmark CPU riproducibili esposti nella dashboard.
+
 - Step 08. Player PTS con frame-step esatto, proxy pulito e annotato, overlay a livelli, marker di qualità e tracking ed esportazioni verificabili con landmark facciali disattivati per impostazione predefinita.
 
 - Revisione Step 08. Caricamento anticipato della pagina successiva di landmark durante la riproduzione.
