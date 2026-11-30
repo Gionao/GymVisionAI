@@ -10,6 +10,10 @@ Su Windows con PostgreSQL 16.16 isolato, FFmpeg 7.1.1, PyAV 15.1.0, Node 22.22.3
 
 Confronto disponibile quando il run comprende il proxy pulito. Gli originali dipendono dal codec supportato dal browser. Restano da caratterizzare Safari, Firefox, clip lunghe e prestazioni su materiali autorizzati. Le prove sintetiche non misurano validità ginnica, latenza di inferenza o GPU. Lo Step 09 richiede integrazione in `develop`, dopo CI obbligatoria verde e approvazione del merge. [Guida tecnica](architecture/VIDEO_REPLAY_EXPORTS.md)
 
+### Revisione qualità dopo il merge
+
+Lo Step 08 è integrato in `develop` con il merge `ecf8efb` della PR #9. I job obbligatori Windows e PostgreSQL del run 46451707390 sono passati. La revisione ha usato il diff tra i genitori del merge, insieme al prompt, agli ADR e al PDF locale. Nel branch `feature/08-replay-quality` il player anticipa il caricamento della pagina successiva di landmark. La modifica riduce il rischio di interruzioni dell'overlay al cambio di pagina. Restano aperte le prove su clip lunghe, Safari e Firefox. Non sono state misurate nuove prestazioni. La regressione locale ha superato 50 test Python e 11 subtest, 5 unitari TypeScript e 5 scenari Playwright. Build Angular, controlli PowerShell, pip check e audit npm di produzione riusciti.
+
 ## 30 novembre 2026 · Fase 01 / Step 07
 
 Dashboard implementata su `feature/07-angular-dashboard` da `develop` sincronizzato, con Step 06 integrato dalla PR #6 (`fb5a9fe`). Consultati i prompt locali di Fase 01, gli ADR e il PDF di 23 pagine con SHA-256 corrispondente al registro.
