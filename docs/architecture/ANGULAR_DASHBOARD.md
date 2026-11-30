@@ -23,6 +23,8 @@ Apri `http://127.0.0.1:4271`. Il web server Angular inoltra `/api/v1/` verso Fas
 - **Archivio.** Elenchi di filmati, sessioni e analisi accessibili al consenso corrente. I risultati riportano metadati del run e collegamenti ai file già prodotti dal backend. L'API limita gli elenchi a 50 voci per impostazione predefinita.
 - **Dataset e Benchmark.** Il catalogo e la classificazione dataset attendono la relativa API. Benchmark mostra una selezione delle misure storiche su fixture sintetiche, con riferimento al [rapporto originale](../research/POSE_MODEL_EVALUATION.md).
 
+Live Studio limita a 4 secondi le letture periodiche di stato, sorgenti e immagini. Le letture successive riprendono al ritorno del servizio.
+
 ## Confine LAN
 
 API, proxy web e controllo live si avviano su loopback. Il proxy inoltra le intestazioni di origine ai servizi, che verificano il client locale, l'host e l'origine autorizzata. Le risposte API v1 e dell'operatore live usano `Cache-Control: no-store`. L'archivio mantiene il controllo del consenso per i download. Sulla LAN privata il servizio mobile HTTPS resta il punto di ingresso dedicato. L'app offre il link e il QR temporanei senza memorizzarli nello storage del browser. Il ricevitore usa il token una sola volta e la UI elimina il QR alla scadenza o all'attivazione della sorgente.

@@ -4,6 +4,8 @@
 
 - Step 07. Dashboard Angular con diagnostica locale, upload e coda annullabile, Live Studio con FPS e pairing, archivio soggetto al consenso, benchmark storico e stati espliciti per i dati indisponibili.
 
+- Revisione Step 07. Timeout sulle letture live e regressione Playwright per la perdita di risposta e il recupero del servizio.
+
 - Step 06. Console di cattura Windows, registrazione MP4 con timeline, inferenza Pose Lite CPU, pairing WebRTC per iPhone e Samsung Galaxy, HTTP MPEG-TS e RTMP locale sperimentale. Concluso con successo e accettato con i limiti di compatibilità documentati.
 
 - Step 05. Persistenza PostgreSQL e migrazioni Alembic, API v1 locale, upload limitato, consensi, download e worker con coda persistente, recupero e WebSocket di stato.

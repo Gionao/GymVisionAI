@@ -12,6 +12,12 @@ Corrette la collisione tra route web e proxy live, la gestione del focus al prim
 
 Accettazione tecnica locale raggiunta per i percorsi disponibili. Il passaggio allo Step 08 richiede CI verde e approvazione del merge in `develop`. [Avvio e verifiche](architecture/ANGULAR_DASHBOARD.md)
 
+### Revisione qualità dello Step 07
+
+Riletti AGENTS, prompt Step 07, specifiche Fase 01, ADR e sezioni del PDF tecnico rilevanti per il frontend. Riesaminato il diff rispetto a `origin/develop` (`fb5a9fe`). Le letture periodiche del servizio live hanno ora un timeout di 4 secondi. Playwright verifica lo stato di errore con una risposta sospesa e il recupero al ripristino del servizio. La scansione di formati, dimensioni e pattern di credenziali nei file tracciati non ha prodotto segnalazioni.
+
+Su Windows con Edge e PostgreSQL in Compose dedicato sono passati 49 test Python e 11 subtest, 3 test unitari frontend e 4 scenari Playwright. Anche build, regressioni PowerShell, `pip check` e audit npm di produzione sono riusciti. La build ha generato 268,29 kB iniziali, con 75,94 kB di trasferimento stimato. Restano la prova del QR su telefono fisico dalla nuova UI e l'estensione ad altri browser. Il catalogo dataset dipende dall'API prevista nello Step 09. La CI remota e l'approvazione del merge precedono lo Step 08.
+
 ## 30 novembre 2026 ? Fase 01 / Step 06
 
 Step 05 integrato in develop con la PR #5, commit 7a1b158. Il branch feature/06-live-capture aggiunge la console Windows, la registrazione originale con timeline, Pose Lite CPU progressivo e il pairing WebRTC locale per Safari, Samsung Internet e Chrome. La revisione PostgreSQL 0002_mobile_camera aggiunge il tipo smartphone e conserva le camere iphone esistenti.

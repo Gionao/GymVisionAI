@@ -10,6 +10,8 @@ Servire la dashboard Angular su loopback. Usare URL relativi tramite proxy per A
 
 L'archivio espone una proiezione consentita delle sessioni live. L'attrezzo è un campo facoltativo nella configurazione JSON dell'analisi. L'omissione del campo conserva la firma delle richieste precedenti e non richiede migrazione.
 
+Le letture periodiche live hanno una durata limitata per consentire al frontend di segnalare un servizio che non risponde e riprendere il polling.
+
 ## Conseguenze
 
 Il web e le due API possono essere avviati e verificati separatamente su Windows. Il build statico richiede un server locale che riproduca route SPA e proxy. Le prove locali di posa continuano su CPU. Il benchmark della dashboard riporta misure storiche con provenienza e condizioni dichiarate.
