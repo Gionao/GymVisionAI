@@ -8,6 +8,8 @@ Il worker conserva il filmato originale e pubblica due proxy H.264, pulito e ann
 
 Il Canvas disegna nello spazio normalizzato del frame orientato. Il rettangolo `contain` include le bande laterali o orizzontali e video, immagine e Canvas condividono la trasformazione di zoom e posizione. Il confronto affianca il proxy pulito e quello annotato. Il playback allinea i due elementi in base al tempo osservato con correzione sopra 80 ms. I PNG del frame-step usano lo stesso indice per entrambe le viste. I proxy contengono il solo stream video.
 
+Il player precarica una sola pagina successiva di landmark appena quella corrente è disponibile. La lettura parte anche dopo un seek.
+
 I marker automatici indicano cambi di stato del tracking e comparsa di segnali diagnostici. Le annotazioni manuali sono temporanee per il run aperto. Il player non assegna punteggi e non si arresta automaticamente in corrispondenza di un marker.
 
 ## Esportazioni

@@ -304,9 +304,7 @@ export class ReplayPage implements AfterViewInit {
     this.frame.set(this.pages.get(start)?.[index - start]);
     this.draw();
     this.loadPage(start);
-    if (index - start >= pageSize - 8 && start + pageSize < this.indexTimes.length && this.pages.has(start)) {
-      this.loadPage(start + pageSize);
-    }
+    if (this.pages.has(start)) this.prefetchNext(start);
   }
 
   private loadPage(start: number) {
@@ -320,11 +318,17 @@ export class ReplayPage implements AfterViewInit {
         if (this.index() >= start && this.index() < start + pageSize) {
           this.frame.set(rows[this.index() - start]);
           this.draw();
+          this.prefetchNext(start);
         }
       },
       error: error => { this.pendingPages.delete(start); this.error.set(problem(error)); },
     });
     this.pendingPages.set(start, subscription);
+  }
+
+  private prefetchNext(start: number) {
+    const next = start + pageSize;
+    if (next < this.indexTimes.length) this.loadPage(next);
   }
 
   private draw() {
