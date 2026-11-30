@@ -1,6 +1,6 @@
 # Stato del progetto
 
-## 30 novembre 2026 ? Fase 01 / Step 06
+## 30 novembre 2026 · Fase 01 / Step 06
 
 Step 05 integrato in develop con la PR #5, commit 7a1b158. Il branch feature/06-live-capture aggiunge la console Windows, la registrazione originale con timeline, Pose Lite CPU progressivo e il pairing WebRTC locale per Safari, Samsung Internet e Chrome. La revisione PostgreSQL 0002_mobile_camera aggiunge il tipo smartphone e conserva le camere iphone esistenti.
 
@@ -11,6 +11,12 @@ Su Windows, Python 3.12.10, PyAV 15.1.0, aiortc 1.14.0 e FFmpeg 7.1.1. La suite 
 ### Verifica aggiuntiva · 30 novembre 2026
 
 Con Docker attivo, ciclo Alembic e suite Windows completati su PostgreSQL 16.16 in un progetto Compose temporaneo. Passati 49 test e 11 subtest, inclusi persistenza della sessione live, revoca del consenso e decodifica MPEG-TS sintetica. Verificato anche il flusso WebRTC dalla pagina HTTPS in Edge con camera simulata. DirectShow ha enumerato i dispositivi senza acquisire immagini. iPhone 13 con Safari verificato su LAN con registrazione, posa e revoca. Verificata anche la webcam integrata Acer a 640 × 480 e 29,7 FPS osservati, con registrazione, posa e riapertura. Sul Galaxy con Chrome sono riusciti pairing, ricezione, posa e revoca. La registrazione si è interrotta al cambio di risoluzione. Samsung Internet resta non testato. [Evidenze e matrice](architecture/LIVE_CAPTURE.md)
+
+### Revisione qualità dopo il merge · 30 novembre 2026
+
+La PR #6 ha integrato lo Step 06 in develop al commit fb5a9fe. Il confronto con la base Step 05 ha coperto 21 file. Rieseguiti su Windows il ciclo Alembic e la suite completa su PostgreSQL 16.16 in un progetto Compose temporaneo. Esito di 49 test e 11 subtest passati, 4 avvisi di deprecazione, nessun test fallito o saltato. Anche pip check e git diff --check sono riusciti. Lo screening dei file tracciati per media, pesi, chiavi e pattern comuni di segreti non ha prodotto corrispondenze.
+
+Sono confermate le misure già raccolte su Acer e iPhone 13. Chrome su Galaxy ha ricevuto 372 frame a 17,5 FPS al checkpoint, con il limite di registrazione durante il cambio di risoluzione. Le prove fisiche non sono state ripetute durante la revisione. Una richiesta RTSP autenticata alla D-Link ha restituito 200 e descritto H.264. Restano da collaudare il video e l'integrazione nativa RTSP. Samsung Internet e le altre sorgenti indicate nella matrice restano da verificare. L'accettazione dello Step 06 con questi limiti è confermata. Lo Step 07 resta da avviare.
 
 ## 28 novembre 2026 · Fase 01 / Step 05
 
