@@ -274,3 +274,51 @@ def test_live_recording_links_smartphone_session_and_observes_revocation(backend
         ), {"id": video_id}).one()
     assert stored[0] == capture_id
     assert stored[1] is not None
+
+
+
+def test_dataset_versions_dedup_and_revocation(backend, tmp_path):
+    _, client = backend
+    athlete, video, original = create_video(backend, tmp_path)
+    reference = str(uuid4())
+    name = "Corpus sintetico " + str(uuid4())
+    base = dict(video_id=video, discipline="gam", apparatus="Corpo libero", element="Verticale", origin="synthetic")
+    authorized = base | {"training_authorization_ref": reference}
+    body = {"name": name, "entries": [authorized]}
+    first = client.post("/api/v1/datasets", json=body)
+    assert first.status_code == 201, first.text
+    version = first.json()
+    repeated = client.post("/api/v1/datasets", json=body)
+    assert repeated.json()["id"] == version["id"]
+    assert client.post("/api/v1/datasets", json=body | {"entries": [authorized, authorized]}).status_code == 409
+    path = f"/api/v1/datasets/{version['id']}"
+    download = client.get(path + "/manifest").json()
+    manifest = download["manifest"]
+    assert manifest["entries"][0]["athlete_key"] != athlete
+    assert manifest["entries"][0]["authorization"]["training"] is True
+    digest = sha256(json.dumps(manifest, sort_keys=True, ensure_ascii=False,
+                              separators=(",", ":")).encode()).hexdigest()
+    assert digest == download["sha256"] == version["sha256"]
+    cvat = client.get(path + "/manifest?format=cvat").text.strip()
+    label_studio = client.get(path + "/manifest?format=label-studio").json()
+    assert label_studio[0]["data"]["video"] == cvat
+    assert client.get(cvat).content == original
+    assert client.post(path + "/deletion", json={"confirmation": "copies_verified"}).status_code == 409
+    revoked = client.post(f"/api/v1/datasets/training-authorizations/{reference}/revoke")
+    assert revoked.json()["affected_versions"][0]["id"] == version["id"]
+    assert client.get(cvat).status_code == 409
+    assert client.get(path + "/manifest").status_code == 409
+    assert client.post("/api/v1/datasets", json=body).status_code == 409
+    assert client.post(path + "/deletion", json={"confirmation": "copies_verified"}).json()["deletion_confirmed_at"]
+    active = client.post("/api/v1/datasets", json=body | {"entries": [base]}).json()
+    assert active["version"] == 2
+    active_path = f"/api/v1/datasets/{active['id']}"
+    assert client.get(active_path + "/manifest").json()["manifest"]["entries"][0]["authorization"]["training"] is False
+    consent_url = f"/api/v1/athletes/{athlete}/consents"
+    assert client.post(consent_url, json={"granted": False}).status_code == 201
+    assert client.post(consent_url, json={"granted": True}).status_code == 201
+    assert client.get(active_path + "/manifest").status_code == 409
+    records = client.get("/api/v1/experiments").json()
+    assert len(records) == 3
+    assert all(record["corpus"] == records[0]["corpus"] for record in records)
+    assert all(record["fixtures"]["illustration"]["diagnostics"]["accuracy"] is None for record in records)

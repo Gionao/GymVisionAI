@@ -1,5 +1,21 @@
 # Stato del progetto
 
+## 30 novembre 2026 · Fase 01 / Step 09
+
+Step 08 integrato tramite PR #9 e #10. Il branch `feature/09-dataset-benchmarks` parte da `develop` al merge `d83e7c5`. Verificati prompt, ADR, stato e PDF locale con digest corrispondente. La baseline Knowledge Base non era disponibile nei riferimenti locali o nelle Pages e negli Spaces accessibili.
+
+La migrazione `0004_dataset_versions` aggiunge manifest versionati con SHA-256, classificazione, pseudonimi e riferimenti delle autorizzazioni. Analisi e training sono distinti. La revoca invalida tutte le versioni coinvolte e i collegamenti emessi. Il workflow registra la conferma di verifica delle copie. La UI offre lista e creazione delle versioni, revoca e download per annotazione.
+
+Eseguiti tre benchmark CPU `step09-synthetic-v1` su Windows nativo, Python 3.12.10, MediaPipe 0.10.21, PyAV 15.1.0. Non erano disponibili filmati di adulti con autorizzazione verificabile. Con la fixture sintetica illustrazione, mediana/p95 in ms: Lite 65,70/74,96, Full 75,20/90,72, Holistic 115,90/149,55. Nella prova video di 60 frame gli FPS di apertura, decodifica e inferenza sono 18,64, 14,80 e 11,38 rispettivamente. L'accuratezza resta non misurata in assenza di ground truth. OKS, qualità temporale, drop camera, VRAM ed energia restano aperti. [Confronto](research/POSE_MODEL_COMPARISON.md)
+
+Su PostgreSQL 16.16 isolato e Edge, superati 53 test Python e 11 subtest, 5 unitari TypeScript e 6 scenari Playwright. Superate build Angular, regressioni PowerShell, SQL Alembic, pip check e audit npm di produzione. Verificati deduplica, hash, rifiuto dei link dopo revoca, training separato e conferma delle copie. L'import in installazioni CVAT e Label Studio non è stato eseguito. La CI remota e il merge restano da eseguire dopo pubblicazione e approvazione. [Protocollo](research/DATASET_PROTOCOL.md)
+
+### Revisione qualità dello Step 09
+
+Riesaminati diff rispetto a `develop` (`d83e7c5`), prompt, specifiche, PDF tecnico e ADR. Il calcolo PCK rifiuta ora una coordinata dichiarata visibile se non è numerica, finita o interna al frame orientato. La regressione include valori fuori quadro e tipi non ammessi. I record sintetici eseguiti senza ground truth restano invariati. Il controllo del tree Git per formati, dimensioni e pattern di credenziali non ha generato segnalazioni.
+
+Le regressioni locali hanno superato 54 test Python, 16 subtest, 5 unitari TypeScript e 6 scenari Playwright su Edge. Da validare l'import in CVAT e Label Studio e le misure di qualità su annotazioni autorizzate. La PR e la CI remota attendono la pubblicazione del branch. Nessuna nuova misura prestazionale è stata raccolta in revisione.
+
 ## 30 novembre 2026 · Fase 01 / Step 08
 
 Player e formati di export implementati su `feature/08-video-player-exports`, da `develop` al merge `5ad6ae6` della PR #8. Consultati AGENTS, prompt, ADR e riferimento PDF locale, con digest corrispondente al registro.

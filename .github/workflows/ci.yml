@@ -30,7 +30,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $python -m ai.download_pose_models
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $python -m unittest ai.test_pose -v
+          & $python -m unittest ai.test_pose ai.test_scientific_benchmark -v
       - name: Pipeline video su fixture sintetiche
         shell: powershell
         run: |

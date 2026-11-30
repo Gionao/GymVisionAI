@@ -15,6 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .contracts import (AnalysisInput, AthleteInput, AthleteView, CameraInput, CameraView,
                         CaptureView, ConsentInput, ConsentView, JobView, ResultView, RunView, VideoView)
+from .dataset import revoke_for_athlete, revoke_for_video
 from .database import DatabaseConfigurationError
 from .replay import export_response
 from .repository import (Problem, audit, enqueue, get_row, job_access, job_runs, lock_organization,
@@ -47,7 +48,7 @@ def peer_allowed(connection, settings):
 def health(request: Request):
     with settings_of(request).engine.connect() as connection:
         revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
-    if revision != "0003_replay_proxy":
+    if revision != "0004_dataset_versions":
         raise Problem(503, "migration_required", "Database GymVision da migrare")
     return {"status": "ok", "database": "ready", "revision": revision}
 
@@ -104,6 +105,7 @@ def add_consent(athlete_id: UUID, body: ConsentInput, request: Request):
             subject_videos = select(videos.c.id).where(
                 videos.c.organization_id == LOCAL_ORG, videos.c.athlete_id == athlete_id)
             cancel_video_jobs(connection, analysis_jobs.c.video_id.in_(subject_videos))
+            revoke_for_athlete(connection, athlete_id)
         audit(connection, "consent.granted" if body.granted else "consent.revoked", athlete_id)
         return row
 
@@ -306,6 +308,7 @@ def withdraw_video(video_id: UUID, request: Request):
             connection.execute(update(videos).where(scoped(videos, video_id))
                                .values(withdrawn_at=func.clock_timestamp()))
             cancel_video_jobs(connection, analysis_jobs.c.video_id == video_id)
+            revoke_for_video(connection, video_id)
             audit(connection, "video.withdrawn", video_id)
 
 

@@ -1,0 +1,76 @@
+<h1>Dataset</h1>
+<p class="muted">Versioni immutabili dei filmati autorizzati per l’analisi.</p>
+<gv-status [loading]="loading()" [error]="error()" [message]="message()" />
+<section class="panel">
+  <h2>Prepara una versione</h2>
+  @if (!loading() && !videos().length) { <p>Nessun filmato accessibile. Importa prima un filmato autorizzato.</p> }
+  <form #editor (submit)="add($event, editor)">
+    <fieldset class="form-fields" [disabled]="busy() || !videos().length || entries().length >= 200">
+      <div class="grid">
+        <label>Filmato <select name="video" required><option value="">Seleziona</option>
+          @for (video of videos(); track video.id) { <option [value]="video.id">{{ video.id }}</option> }
+        </select></label>
+        <label>Disciplina <select name="discipline"><option value="gam">GAM</option><option value="gaf">GAF</option><option value="trampoline">Trampolino</option><option value="other">Altra</option></select></label>
+        <label>Attrezzo <input name="apparatus" maxlength="60" required></label>
+        <label>Elemento annotato <input name="element" maxlength="60" required></label>
+        <label>Origine <select name="origin" required><option value="">Seleziona</option><option value="synthetic">Sintetica</option><option value="authorized_adult">Adulto autorizzato</option></select></label>
+        <label>Vista <select name="view"><option value="unknown">Non registrata</option><option value="front">Frontale</option><option value="side">Laterale</option><option value="back">Posteriore</option><option value="oblique">Obliqua</option><option value="other">Altra</option></select></label>
+        <label>Livello <input name="level" maxlength="60"></label>
+        <label>Tipo camera <input name="camera" maxlength="60"></label>
+        <label>Luce <select name="light"><option value="unknown">Non registrata</option><option value="good">Adeguata</option><option value="uneven">Disomogenea</option><option value="low">Scarsa</option></select></label>
+        <label>Qualità <select name="quality"><option value="unknown">Non registrata</option><option value="good">Buona</option><option value="limited">Limitata</option><option value="poor">Scarsa</option></select></label>
+        <label>Occlusione <select name="occlusion"><option value="unknown">Non registrata</option><option value="none">Assente</option><option value="partial">Parziale</option><option value="heavy">Estesa</option></select></label>
+      </div>
+      <details><summary>Riferimenti pseudonimi e autorizzazione training</summary>
+        <div class="grid">
+          <label>Sessione (UUID) <input name="session" maxlength="36"></label>
+          <label>Palestra (UUID) <input name="gym" maxlength="36"></label>
+          <label>Riferimento autorizzazione training (UUID) <input name="training" maxlength="36"></label>
+        </div>
+        <p class="muted">Lascia vuoto il riferimento se il training non è autorizzato. Conserva la prova in un registro separato.</p>
+      </details>
+      <div class="actions"><button type="submit">Aggiungi filmato alla versione</button></div>
+    </fieldset>
+  </form>
+  @if (entries().length) {
+    <ul class="rows">@for (entry of entries(); track entry.video_id) {
+      <li class="split"><span>{{ entry.apparatus }} · {{ entry.element }} · {{ entry.video_id }}</span>
+        <button type="button" (click)="remove(entry.video_id)" [disabled]="busy()">Rimuovi</button></li>
+    }</ul>
+    <form (submit)="$event.preventDefault(); create(name.value)" class="actions">
+      <label>Nome del dataset <input #name maxlength="60" required></label>
+      <button type="submit" class="primary" [disabled]="busy()">Registra versione</button>
+    </form>
+  }
+</section>
+<section class="panel">
+  <h2>Versioni registrate</h2>
+  <details>
+    <summary>Revoca autorizzazione training</summary>
+    <form class="actions" (submit)="$event.preventDefault(); revokeTraining(reference.value)">
+      <label>Riferimento da revocare (UUID) <input #reference maxlength="36" required></label>
+      <button type="submit" [disabled]="busy()">Revoca autorizzazione</button>
+    </form>
+  </details>
+  <ul class="rows">@for (version of versions(); track version.id) {
+    <li>
+      <strong>{{ version.name }} · v{{ version.version }}</strong>
+      <p>{{ version.entries }} filmati · {{ version.revoked_at ? 'Revocata' : 'Attiva' }}<br><small>SHA-256 {{ version.sha256 }}</small></p>
+      @if (!version.revoked_at) {
+        <div class="actions">
+          <a [href]="'/api/v1/datasets/' + version.id + '/manifest'">Manifest JSON</a>
+          <a [href]="'/api/v1/datasets/' + version.id + '/manifest?format=cvat'">URL per CVAT</a>
+          <a [href]="'/api/v1/datasets/' + version.id + '/manifest?format=label-studio'">Task Label Studio</a>
+          <button type="button" (click)="revoke(version.id)" [disabled]="busy()">Revoca versione</button>
+        </div>
+      } @else if (version.deletion_confirmed_at) {
+        <p>Verifica delle copie registrata.</p>
+      } @else {
+        <label class="inline"><input #checked type="checkbox" [checked]="confirmId() === version.id"
+          (change)="confirmId.set(checked.checked ? version.id : null)">
+          Confermo di aver verificato le copie esportate e la cancellazione richiesta</label>
+        <button type="button" [disabled]="busy() || confirmId() !== version.id" (click)="confirmDeletion(version.id)">Registra verifica</button>
+      }
+    </li>
+  } @empty { @if (!loading()) { <li>Nessuna versione registrata.</li> } }</ul>
+</section>
