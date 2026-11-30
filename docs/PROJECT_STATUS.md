@@ -1,5 +1,15 @@
 # Stato del progetto
 
+## 30 novembre 2026 · Fase 01 / Step 10
+
+Candidato sorgente locale `v0.1.0-rc.1` sul branch `feature/10-release-audit`. Tutti gli step 01–09 sono integrati in `develop` al merge `43a99f1`. Consultati prompt, AGENTS, ADR, stato e PDF tecnico con digest verificato.
+
+Setup completo Windows con `-WithRuntime`, avvio migrazioni e live, test ripetibili con Compose isolato e script benchmark. I log HTTP riportano route parametriche. Pip 26.2.2 con hash e PyArrow 23.0.1 sostituiscono i pin segnalati dall'audit. Nel runtime pulito resta l'advisory Protobuf `PYSEC-2026-1805`, duplicato nell'output di pip-audit. MediaPipe 0.10.21 richiede Protobuf <5 e le versioni corrette indicate superano quel vincolo.
+
+Setup da sorgente estratto, bootstrap, verifica pesi e secondo setup con hash `.env` invariato. Eseguiti il ciclo Alembic e la suite isolata. Superati 55 test Python, 16 subtest, 5 unitari TypeScript e 6 scenari Playwright. Il benchmark PowerShell ha prodotto tre report sintetici locali. Build, regressioni Docker PowerShell, controllo file Git, pip check, audit lock API e audit npm di produzione riusciti. [Rapporto test](TEST_REPORT.md)
+
+Gate aperti per CI dello Step 10, dipendenze, diritti di distribuzione e prove hardware fisiche. L'archivio è destinato alla revisione interna. La release pubblica e il merge in `main` restano sospesi. [Rapporto finale](PHASE_01_FINAL_REPORT.md) · [Checklist](RELEASE_CHECKLIST.md)
+
 ## 30 novembre 2026 · Fase 01 / Step 09
 
 Step 08 integrato tramite PR #9 e #10. Il branch `feature/09-dataset-benchmarks` parte da `develop` al merge `d83e7c5`. Verificati prompt, ADR, stato e PDF locale con digest corrispondente. La baseline Knowledge Base non era disponibile nei riferimenti locali o nelle Pages e negli Spaces accessibili.

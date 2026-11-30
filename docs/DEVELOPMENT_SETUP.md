@@ -10,17 +10,17 @@ Nel workspace usato per il bootstrap, Node e npm portatili sono disponibili in `
 
 ## Installazione e avvio
 
-1. Eseguire `.\scripts\doctor.ps1` e `.\scripts\setup.ps1`. Il setup crea `.venv` e `.env` con una password casuale al primo avvio. Conserva la configurazione esistente.
+1. Eseguire `.\scripts\doctor.ps1` e `.\scripts\setup.ps1 -WithRuntime` per l'ambiente completo. Il setup crea `.venv` e `.env` con una password casuale al primo avvio. Conserva la configurazione esistente.
 2. Eseguire `.\scripts\test.ps1`. L'opzione `-ApiOnly` vale sia per setup sia per test.
 3. Con Docker avviato, eseguire `.\scripts\start.ps1 -Service db`. Il comando verifica la porta e attende l'healthcheck. Il nome del progetto Compose è `gymvision-ai`.
-4. Avviare `.\scripts\start.ps1 -Service api` e `.\scripts\start.ps1 -Service web` in due terminali. Verificare `http://127.0.0.1:8765/health` e `http://127.0.0.1:4271/`.
+4. Applicare lo schema con `.\scripts\start.ps1 -Service migrate`. Avviare `.\scripts\start.ps1 -Service api` e `.\scripts\start.ps1 -Service web` in due terminali. Verificare `http://127.0.0.1:8765/health` e `http://127.0.0.1:4271/`.
 5. Arrestare API e web con Ctrl+C nei rispettivi terminali. Eseguire `.\scripts\stop.ps1` per fermare il solo DB di GymVision preservandone il volume.
 
 Impostare le porte con valori numerici in `.env`, una chiave per riga come in `.env.example`. Le variabili del processo prevalgono. API e web usano lo stesso lettore Python, mentre il controllo della porta DB usa la configurazione risolta da Compose. Gli script Docker selezionano un endpoint locale su named pipe Windows. Per riallineare una porta PostgreSQL modificata, fermare prima il servizio e poi riavviarlo. Conservare `.env` anche per l'arresto tramite Compose. Dopo la prima inizializzazione del volume, la rotazione della password richiede anche la modifica della password del ruolo nel DB.
 
 ## Dipendenze riproducibili
 
-Il setup installa Python con `pip --require-hashes` e Angular con `npm ci`. Per ricalcolare il lock Python su Windows e Python 3.12, usare pip-tools 7.5.2 in un ambiente di manutenzione e lanciare dalla radice:
+Il setup installa pip dal lock bootstrap verificato e l'API Python con `pip --require-hashes` e Angular con `npm ci`. Per ricalcolare il lock Python su Windows e Python 3.12, usare pip-tools 7.5.2 in un ambiente di manutenzione e lanciare dalla radice:
 
 ```powershell
 python -m piptools compile --no-header --no-annotate --strip-extras --generate-hashes --output-file apps/api/requirements.lock apps/api/requirements.in
@@ -28,6 +28,10 @@ Push-Location apps/web
 npm.cmd install --package-lock-only
 Pop-Location
 ```
+
+L'opzione `-WithRuntime` crea l'ambiente `.runtime/tracking`, installa posa e cattura e verifica gli hash dei pesi. I requisiti diretti del runtime sono fissati. Le dipendenze transitive del runtime non hanno ancora un lock completo con hash.
+
+Per la suite locale completa, dopo il setup, aggiungere FFmpeg e FFprobe al PATH ed eseguire `.\scripts\test.ps1 -Integration`. La suite usa Edge e un PostgreSQL Compose effimero. Per porte alternative chiamare `.\scripts\test-integration.ps1` con i parametri delle porte. Il comando non usa il DB operativo. Il benchmark sintetico si avvia con `.\scripts\benchmark.ps1`.
 
 ## Pubblicazione e PR
 
