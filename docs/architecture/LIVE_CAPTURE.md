@@ -40,17 +40,24 @@ L'inferenza Pose Lite CPU usa il tracking dello Step 04 e produce JSONL progress
 
 In una prova di circa 3 secondi con fixture RGB da 160 ? 120 e 30 FPS richiesti, il PC ha ricevuto 60 frame a 19,8 FPS osservati. La registrazione, avviata dopo il primo frame, ne ha scritti 59 con zero scarti, mentre Pose Lite CPU ne ha analizzati 10 e saltati 49. Dalla ricezione sul PC, le latenze dell'ultimo campione sono state 0,65 ms per la scrittura e 33,52 ms per la posa. Sono misure puntuali di una fixture, senza verifica dell'accuratezza della posa o della latenza camera-to-PC.
 
+## Verifica del 30 novembre 2026
+
+Docker Engine 29.9.3 e PostgreSQL 16.16 hanno permesso la suite completa su Windows con un progetto Compose temporaneo su loopback. Il ciclo Alembic ha applicato, rimosso e riapplicato lo schema, poi ha ripetuto l'upgrade. Il nuovo test verifica inventario smartphone, collegamento del video alla sessione, download dell'MP4 e interruzione della cattura e del download dopo la revoca del consenso. La suite ha riportato 49 test passati, 11 subtest passati e 4 avvisi di deprecazione.
+
+La prova Edge headless ha attraversato la pagina HTTPS e la segnalazione JavaScript con camera simulata. Il browser ha riportato 1280 × 720 a 20 FPS. Il ricevitore ha osservato 640 × 360 e 24,1 FPS su 11 frame iniziali.
+
 ## Matrice e verifica manuale
 
 | Sorgente | Stato | Evidenza o verifica rimanente |
 | --- | --- | --- |
 | Sintetica e MP4 riprodotto come stream | Verificato | Timestamp, registrazione, PTS, sovraccarico, inferenza Pose Lite CPU |
 | WebRTC con peer sintetico Python | Verificato | Ricezione video, riuso token rifiutato, revoca e rilascio |
+| Edge 158.0.4370.45 su Windows | Verificato | Camera simulata, HTTPS con chiave pubblica associata al certificato di test, WebRTC senza tracce audio e revoca |
 | iPhone 13 con Safari | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
 | Samsung Galaxy con Samsung Internet | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
 | Samsung Galaxy con Chrome | Non testato | Prova separata sullo stesso dispositivo |
-| USB, integrata, virtuale, scheda di acquisizione | Non testato | Verificare ciascun driver e modalità sul dispositivo |
-| HTTP MPEG-TS | Sperimentale | Controlli di destinazione verificati, flusso camera da provare |
+| USB, integrata, virtuale, scheda di acquisizione | Non testato | Windows rileva ACER HD User Facing. DirectShow apre gli indici 0, 1 e 2 a 640 × 480 con FPS non dichiarati. Acquisizione da provare su scena autorizzata |
+| HTTP MPEG-TS | Sperimentale | Decodifica di 8 frame sintetici MPEG-TS e blocco redirect verificati. Camera IP reale da provare |
 | RTMP su loopback | Sperimentale | Publisher sintetico FFmpeg verificato |
 | RTSP | Non testato | Adapter assente, serve isolamento verificabile della destinazione |
 

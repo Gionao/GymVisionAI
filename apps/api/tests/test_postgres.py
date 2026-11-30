@@ -147,3 +147,66 @@ def test_foreign_organization_is_hidden_and_fk_rejects_cross_scope(backend):
     with pytest.raises(IntegrityError), settings.engine.begin() as connection:
         connection.execute(insert(consents).values(
             organization_id=LOCAL_ORG, athlete_id=athlete, granted=True))
+
+def test_live_recording_links_smartphone_session_and_observes_revocation(backend, tmp_path, monkeypatch):
+    from time import perf_counter, sleep
+
+    from live_capture.mobile import Pairing
+    from live_capture.operator import BackendSettings as LiveSettings
+    from live_capture.operator import Selection, consent_context, operator_app
+    from live_capture.session import Session
+    from live_capture.sources import SyntheticSource
+
+    settings, client = backend
+    monkeypatch.setattr(LiveSettings, "load", classmethod(lambda cls: settings))
+    athlete = client.post("/api/v1/athletes", json={
+        "pseudonym": f"fixture-live-{uuid4()}", "adult_test": True})
+    assert athlete.status_code == 201
+    athlete_id = athlete.json()["id"]
+    camera = client.post("/api/v1/cameras", json={
+        "label": f"fixture-live-{uuid4()}", "kind": "smartphone"})
+    assert camera.status_code == 201
+    camera_id = camera.json()["id"]
+    consent_url = f"/api/v1/athletes/{athlete_id}/consents"
+    assert client.post(consent_url, json={"granted": True}).status_code == 201
+
+    def wait_for(condition):
+        deadline = perf_counter() + 10
+        while not condition():
+            if perf_counter() >= deadline:
+                pytest.fail(f"Live capture timed out: {session.status()}")
+            sleep(0.02)
+
+    selection = Selection(source="synthetic", athlete_id=athlete_id, camera_id=camera_id)
+    session = Session()
+    output = tmp_path / "live"
+    app = operator_app(session, Pairing(), 8016, output, None)
+    with TestClient(app, base_url="http://127.0.0.1:8016", client=("127.0.0.1", 45000)) as operator:
+        session.start(SyntheticSource(), **consent_context(selection, {"smartphone"}))
+        try:
+            wait_for(lambda: session.count >= 3)
+            capture_id = session.status()["capture_id"]
+            recording = operator.post("/record")
+            assert recording.status_code == 200
+            destination = output / recording.json()["artifact"]
+            wait_for(lambda: session.consumers["record"].completed >= 6)
+            assert operator.post("/consumers/record/stop").status_code == 200
+            wait_for(lambda: (destination / "video-id.txt").exists())
+            video_id = (destination / "video-id.txt").read_text(encoding="utf-8")
+            download = client.get(f"/api/v1/videos/{video_id}/download")
+            assert download.status_code == 200
+            assert download.content == (destination / "original.mp4").read_bytes()
+            assert client.post(consent_url, json={"granted": False}).status_code == 201
+            wait_for(lambda: session.state == "consent_revoked")
+            assert operator.get("/preview").status_code == 204
+            assert client.get(f"/api/v1/videos/{video_id}/download").status_code == 409
+        finally:
+            session.close()
+            session.join()
+    with settings.engine.connect() as connection:
+        stored = connection.execute(text(
+            "SELECT CAST(v.capture_session_id AS text), s.ended_at FROM media.videos v "
+            "JOIN capture.capture_sessions s ON s.id = v.capture_session_id WHERE v.id = :id"
+        ), {"id": video_id}).one()
+    assert stored[0] == capture_id
+    assert stored[1] is not None

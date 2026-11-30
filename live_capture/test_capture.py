@@ -281,3 +281,54 @@ def test_http_redirect_is_not_followed(monkeypatch):
     finally:
         source.close()
     assert attempted == [("10.0.0.12", 8080)]
+
+
+def test_http_mpegts_decodes_video_from_pinned_endpoint(monkeypatch):
+    from io import BytesIO
+
+    from . import network
+
+    fixture = BytesIO()
+    with av.open(fixture, "w", format="mpegts") as output:
+        stream = output.add_stream("libx264", rate=25)
+        stream.width, stream.height, stream.pix_fmt = 160, 120, "yuv420p"
+        stream.options = {"tune": "zerolatency"}
+        for index in range(8):
+            frame = av.VideoFrame(160, 120, "yuv420p")
+            for plane, value in zip(frame.planes, (index + 100, 128, 128)):
+                plane.update(bytes([value]) * plane.buffer_size)
+            for packet in stream.encode(frame):
+                output.mux(packet)
+        for packet in stream.encode():
+            output.mux(packet)
+
+    class Response(BytesIO):
+        status = 200
+
+        def seekable(self):
+            return False
+
+    class Connection:
+        def __init__(self, host, port, timeout):
+            assert (host, port) == ("10.0.0.12", 8080)
+
+        def request(self, method, path, headers):
+            assert (method, path) == ("GET", "/camera")
+            assert headers["Accept"] == "video/mp2t"
+
+        def getresponse(self):
+            return Response(fixture.getvalue())
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(network, "HTTPConnection", Connection)
+    source = network.HttpInput("http://10.0.0.12:8080/camera", {("10.0.0.12", 8080)})
+    try:
+        source.open()
+        frames = [source.read(1) for _ in range(8)]
+        assert all((frame.width, frame.height, len(frame.rgb)) == (160, 120, 57600) for frame in frames)
+        with pytest.raises(EOFError):
+            source.read(1)
+    finally:
+        source.close()

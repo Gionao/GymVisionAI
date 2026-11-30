@@ -8,6 +8,10 @@ Su Windows, Python 3.12.10, PyAV 15.1.0, aiortc 1.14.0 e FFmpeg 7.1.1. La suite 
 
 Accettazione parziale. Windows rileva la camera integrata, ma la cattura hardware richiede una scena autorizzata. Restano le prove su iPhone, Samsung Galaxy e camere IP. RTSP richiede un adapter che vincoli anche le destinazioni dopo redirect. Il PDF tecnico ? stato consultato dal riferimento locale con digest corrispondente. [Avvio e matrice](architecture/LIVE_CAPTURE.md)
 
+### Verifica aggiuntiva · 30 novembre 2026
+
+Con Docker attivo, ciclo Alembic e suite Windows completati su PostgreSQL 16.16 in un progetto Compose temporaneo. Passati 49 test e 11 subtest, inclusi persistenza della sessione live, revoca del consenso e decodifica MPEG-TS sintetica. Verificato anche il flusso WebRTC dalla pagina HTTPS in Edge con camera simulata. DirectShow ha enumerato i dispositivi senza acquisire immagini. Le prove su smartphone e la cattura fisica restano da chiudere. [Evidenze e matrice](architecture/LIVE_CAPTURE.md)
+
 ## 28 novembre 2026 · Fase 01 / Step 05
 
 Step 04 integrato in `develop` con il merge `5368dca` della PR #4. Il branch `feature/05-backend-persistence` aggiunge revisione Alembic, API v1, upload e download locali, consensi, storico, WebSocket degli stati e worker PostgreSQL a slot singolo.

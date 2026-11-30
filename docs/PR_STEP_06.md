@@ -10,7 +10,7 @@ Base `develop`, branch `feature/06-live-capture`. Richiesta di revisione con acc
 
 ## Evidenza
 
-- Windows, Python 3.12.10, FFmpeg 7.1.1. Suite locale con 44 test passati, 3 saltati e 11 subtest passati. Smoke HTTP 200, `pip check` e migrazione SQL offline.
-- Restano le verifiche PostgreSQL con Docker attivo, iPhone 13, Samsung Galaxy e camere reali. RTSP resta aperto per l'isolamento della destinazione dopo redirect.
+- Windows, Python 3.12.10, FFmpeg 7.1.1. Suite locale con 49 test passati e 11 subtest passati. Smoke HTTP 200, `pip check` e ciclo Alembic su PostgreSQL 16.16.
+- Verificati il percorso WebRTC in Edge con camera simulata e la decodifica MPEG-TS su fixture. Restano le prove con iPhone 13, Samsung Galaxy e camere reali. RTSP resta aperto per l'isolamento della destinazione dopo redirect.
 
 [Checklist hardware e comandi](architecture/LIVE_CAPTURE.md)
