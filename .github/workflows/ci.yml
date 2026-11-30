@@ -66,7 +66,7 @@ jobs:
       - name: Dipendenze per le integrazioni backend
         run: |
           python -m venv .runtime/tracking
-          .runtime/tracking/bin/python -m pip install -r pose_tracking/requirements.txt
+          .runtime/tracking/bin/python -m pip install -r live_capture/requirements.txt
           .runtime/tracking/bin/python -m pip install --require-hashes -r apps/api/requirements.lock
           .runtime/tracking/bin/python -m ai.download_pose_models
           if ! command -v ffprobe >/dev/null; then

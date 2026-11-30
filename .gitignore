@@ -25,3 +25,7 @@ storage/
 *.sql.gz
 datasets/raw/
 datasets/private/
+
+# Browser test output
+/apps/web/playwright-report/
+/apps/web/test-results/

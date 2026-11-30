@@ -54,6 +54,12 @@ switch ($Service) {
     'web' {
         $port = Get-ProjectPort 'GYMVISION_WEB_PORT'
         Assert-PortAvailable $port
-        Invoke-Checked 'npm.cmd' @('--prefix', (Join-Path $ProjectRoot 'apps/web'), 'start', '--', '--port', "$port")
+        $previousApiPort = $env:GYMVISION_API_PORT
+        $env:GYMVISION_API_PORT = Get-ProjectPort 'GYMVISION_API_PORT'
+        try {
+            Invoke-Checked 'npm.cmd' @('--prefix', (Join-Path $ProjectRoot 'apps/web'), 'start', '--', '--port', "$port")
+        } finally {
+            $env:GYMVISION_API_PORT = $previousApiPort
+        }
     }
 }

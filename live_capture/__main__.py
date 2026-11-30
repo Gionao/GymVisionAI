@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 import uvicorn
 
 from apps.api.gymvision_api.database import BackendSettings
+from apps.api.gymvision_api.settings import WEB_PORT_KEY, get_project_port
 
 from .mobile import mobile_app, Pairing
 from .operator import operator_app
@@ -34,7 +35,8 @@ async def serve(options):
         for alias, item in json.loads(options.ip_config.read_text(encoding="utf-8")).items():
             endpoints[alias] = (item["url"], {(item["ip"], int(item["port"]))})
     operator = operator_app(session, pairing, options.port, options.output, options.model,
-                            origin, options.fixture, endpoints, options.rtmp_port)
+                            origin, options.fixture, endpoints, options.rtmp_port,
+                            dashboard_origin=f"http://127.0.0.1:{options.web_port}")
     servers = [uvicorn.Server(uvicorn.Config(operator, host="127.0.0.1", port=options.port,
                                               proxy_headers=False, access_log=False))]
     if origin:
@@ -59,6 +61,7 @@ async def serve(options):
 def main():
     parser = argparse.ArgumentParser(description="Cattura live GymVision")
     parser.add_argument("--port", type=int, default=8016)
+    parser.add_argument("--web-port", type=int, default=get_project_port(WEB_PORT_KEY))
     parser.add_argument("--lan")
     parser.add_argument("--lan-name")
     parser.add_argument("--subnet")

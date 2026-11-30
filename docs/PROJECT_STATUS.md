@@ -1,5 +1,25 @@
 # Stato del progetto
 
+## 30 novembre 2026 · Fase 01 / Step 07
+
+Dashboard implementata su `feature/07-angular-dashboard` da `develop` sincronizzato, con Step 06 integrato dalla PR #6 (`fb5a9fe`). Consultati i prompt locali di Fase 01, gli ADR e il PDF di 23 pagine con SHA-256 corrispondente al registro.
+
+Angular 21.2.26, CLI 21.2.31 e TypeScript 5.9.3 in modalità strict, Node 22.22.3 e Playwright 1.58.2 su Windows. Dashboard, nuova analisi, Live Studio, archivio e impostazioni accedono ai servizi locali. Il pairing usa la pagina HTTPS dello Step 06. Il dataset indica l'API mancante. Il benchmark riporta misure CPU storiche attribuite al rapporto dello Step 02.
+
+Verifiche locali con PostgreSQL 16.16 in un progetto Compose effimero, FFmpeg 7.1.1 e fixture sintetiche. Superati 49 test Python e 11 subtest, 3 test unitari frontend e 4 scenari Playwright su Edge. Superate build Angular, regressioni PowerShell, `pip check` e audit npm di produzione. Bundle iniziale 268,29 kB e trasferimento stimato dal builder 75,95 kB. Playwright ha verificato upload e annullamento, archivio e download, layout a 375 px, tastiera, anteprima live, registrazione, overlay e rifiuto delle origini esterne. Il test di integrazione verifica inoltre emissione QR, revoca e filtro delle sessioni dopo revoca del consenso.
+
+Corrette la collisione tra route web e proxy live, la gestione del focus al primo accesso e l'anteprima con overlay disattivato. L'audit completo npm segnala 16 voci moderate del tooling di sviluppo. Nessuna nuova misura scientifica. Il pairing su telefono fisico dalla nuova UI e una verifica visiva estesa ad altri browser non sono stati ripetuti nello Step 07. L'esecuzione locale in Edge e le prove WebRTC software coprono la regressione di base.
+
+Accettazione tecnica locale raggiunta per i percorsi disponibili. Il passaggio allo Step 08 richiede CI verde e approvazione del merge in `develop`. [Avvio e verifiche](architecture/ANGULAR_DASHBOARD.md)
+
+### Revisione qualità dello Step 07
+
+Riletti AGENTS, prompt Step 07, specifiche Fase 01, ADR e sezioni del PDF tecnico rilevanti per il frontend. Riesaminato il diff rispetto a `origin/develop` (`fb5a9fe`). Le letture periodiche del servizio live hanno ora un timeout di 4 secondi. Playwright verifica lo stato di errore con una risposta sospesa e il recupero al ripristino del servizio. La scansione di formati, dimensioni e pattern di credenziali nei file tracciati non ha prodotto segnalazioni.
+
+Su Windows con Edge e PostgreSQL in Compose dedicato sono passati 49 test Python e 11 subtest, 3 test unitari frontend e 4 scenari Playwright. Anche build, regressioni PowerShell, `pip check` e audit npm di produzione sono riusciti. La build ha generato 268,29 kB iniziali, con 75,94 kB di trasferimento stimato. Restano la prova del QR su telefono fisico dalla nuova UI e l'estensione ad altri browser. Il catalogo dataset dipende dall'API prevista nello Step 09. La CI remota e l'approvazione del merge precedono lo Step 08.
+
+La prima CI della PR #8 ha superato il job Windows. Il job PostgreSQL ha rilevato che l’ambiente di integrazione ometteva la dipendenza QR della cattura. Il workflow installa ora i requisiti completi di `live_capture` e riesegue il test senza escluderlo.
+
 ## 30 novembre 2026 ? Fase 01 / Step 06
 
 Step 05 integrato in develop con la PR #5, commit 7a1b158. Il branch feature/06-live-capture aggiunge la console Windows, la registrazione originale con timeline, Pose Lite CPU progressivo e il pairing WebRTC locale per Safari, Samsung Internet e Chrome. La revisione PostgreSQL 0002_mobile_camera aggiunge il tipo smartphone e conserva le camere iphone esistenti.

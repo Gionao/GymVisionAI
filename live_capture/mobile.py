@@ -14,6 +14,8 @@ from .sources import Image, VideoSource
 
 
 class Pairing:
+    lifetime_seconds = 120
+
     def __init__(self):
         self.lock = Lock()
         self.key = None
@@ -24,7 +26,7 @@ class Pairing:
         token = token_urlsafe(32)
         with self.lock:
             self.key = sha256(token.encode()).digest()
-            self.expires = monotonic() + 120
+            self.expires = monotonic() + self.lifetime_seconds
             self.context = context or {}
         return token
 

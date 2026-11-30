@@ -80,7 +80,7 @@ def consent_context(selection, kinds):
 
 
 def operator_app(session, pairing: Pairing, port, output, model, phone_origin=None,
-                 fixture=None, endpoints=None, rtmp_port=None):
+                 fixture=None, endpoints=None, rtmp_port=None, dashboard_origin=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     output = Path(output)
     expected_host = f"127.0.0.1:{port}"
@@ -90,7 +90,7 @@ def operator_app(session, pairing: Pairing, port, output, model, phone_origin=No
     async def restrict(request: Request, call_next):
         if (not request.client or request.client.host != "127.0.0.1"
                 or request.headers.get("host") != expected_host
-                or request.headers.get("origin") not in (None, f"http://{expected_host}")
+                or request.headers.get("origin") not in (None, f"http://{expected_host}", dashboard_origin)
                 or request.headers.get("sec-fetch-site") == "cross-site"):
             return Response(status_code=403)
         response = await call_next(request)
@@ -113,6 +113,15 @@ def operator_app(session, pairing: Pairing, port, output, model, phone_origin=No
     @app.get("/status")
     def status():
         return session.status()
+
+    @app.get("/sources")
+    def sources():
+        available = ["windows", "synthetic", *endpoints]
+        if fixture is not None:
+            available.append("file")
+        if rtmp_port is not None:
+            available.append("rtmp")
+        return {"sources": available, "mobile": phone_origin is not None}
 
     @app.get("/devices")
     def devices():
@@ -151,7 +160,7 @@ def operator_app(session, pairing: Pairing, port, output, model, phone_origin=No
         if phone_origin is None:
             raise HTTPException(409, "Ingresso WebRTC disattivato")
         context = consent_context(selection, {"iphone", "smartphone"})
-        return {"url": f"{phone_origin}/#{pairing.issue(context)}"}
+        return {"url": f"{phone_origin}/#{pairing.issue(context)}", "expires_in_seconds": pairing.lifetime_seconds}
 
     @app.post("/revoke")
     def revoke():
@@ -171,7 +180,7 @@ def operator_app(session, pairing: Pairing, port, output, model, phone_origin=No
         return Response(data.getvalue(), media_type="image/svg+xml")
 
     @app.get("/preview")
-    def preview():
+    def preview(raw: bool = False):
         from PIL import Image
 
         with session.lock:
@@ -180,7 +189,7 @@ def operator_app(session, pairing: Pairing, port, output, model, phone_origin=No
                 return Response(status_code=204)
             consumer = session.consumers.get("pose")
             sample = consumer.latest if consumer and not consumer.stop.is_set() else None
-            image = sample[1] if sample and sample[0].index == frame.index else frame.image
+            image = sample[1] if not raw and sample and sample[0].index == frame.index else frame.image
         data = BytesIO()
         Image.frombytes("RGB", (image.width, image.height), image.rgb).save(data, "JPEG", quality=74)
         return Response(data.getvalue(), media_type="image/jpeg")

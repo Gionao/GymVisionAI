@@ -10,5 +10,6 @@ try {
 }
 if (-not $ApiOnly) {
     & (Join-Path $ProjectRoot 'tests/powershell/docker.ps1')
+    Invoke-Checked 'npm.cmd' @('--prefix', (Join-Path $ProjectRoot 'apps/web'), 'test')
     Invoke-Checked 'npm.cmd' @('--prefix', (Join-Path $ProjectRoot 'apps/web'), 'run', 'build')
 }

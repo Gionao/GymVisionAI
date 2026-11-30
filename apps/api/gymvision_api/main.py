@@ -55,7 +55,10 @@ def create_app(settings: BackendSettings | None = None):
     async def protect_local_resources(request: Request, call_next):
         if request.url.path.startswith(("/api/v1", "/ws/")) and not peer_allowed(request, app.state.backend):
             return error_response(403, "local_access_only", "Accesso consentito soltanto da origini locali")
-        return await call_next(request)
+        response = await call_next(request)
+        if request.url.path.startswith("/api/v1/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.exception_handler(Problem)
     async def problem_handler(request, error):
