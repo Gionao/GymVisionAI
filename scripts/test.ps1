@@ -1,6 +1,15 @@
-param([switch]$ApiOnly)
+param(
+    [switch]$ApiOnly,
+    [switch]$Integration
+)
 
 . "$PSScriptRoot/common.ps1"
+
+if ($Integration) {
+    if ($ApiOnly) { throw 'Use either -ApiOnly or -Integration.' }
+    & "$PSScriptRoot/test-integration.ps1"
+    return
+}
 
 Push-Location (Join-Path $ProjectRoot 'apps/api')
 try {

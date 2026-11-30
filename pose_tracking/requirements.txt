@@ -1,3 +1,3 @@
 -r ../ai/requirements-pose.txt
 -r ../video_processing/requirements.txt
-pyarrow==20.0.0
+pyarrow==23.0.1

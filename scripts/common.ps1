@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 $script:ProjectRoot = Split-Path -Parent $PSScriptRoot
 $script:EnvironmentFile = Join-Path $ProjectRoot '.env'
 $script:ApiPython = Join-Path $ProjectRoot '.venv/Scripts/python.exe'
+$script:RuntimePython = Join-Path $ProjectRoot '.runtime/tracking/Scripts/python.exe'
 
 function Invoke-Checked {
     param([string]$Command, [string[]]$Arguments)

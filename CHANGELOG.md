@@ -2,6 +2,10 @@
 
 ## In sviluppo · v0.1.0
 
+- Step 10. Candidato sorgente v0.1.0-rc.1, setup Windows completo, integrazione isolata ripetibile, benchmark PowerShell, access log minimizzato e audit di promozione.
+
+- Revisione Step 10. Isolata la configurazione usata dalla suite d'integrazione Windows e verificato il ripristino dell'ambiente chiamante.
+
 - Step 09. Catalogo dataset versionato, autorizzazioni per finalità, revoche, esportazioni per annotazione e benchmark CPU riproducibili esposti nella dashboard.
 
 - Revisione Step 09. Il calcolo PCK valida le coordinate visibili rispetto ai limiti del frame orientato.

@@ -62,3 +62,15 @@ def test_log_preserves_exception_traceback() -> None:
     payload = json.loads(JsonFormatter().format(record))
     assert "Traceback" in payload["exception"]
     assert "RuntimeError: synthetic failure" in payload["exception"]
+
+
+
+def test_access_log_uses_route_template_and_drops_query(caplog):
+    from fastapi.testclient import TestClient
+
+    with TestClient(app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 49152)) as client:
+        with caplog.at_level(logging.INFO, logger="gymvision.access"):
+            response = client.get("/api/v1/videos/not-a-uuid?filename=private-label.mov")
+            assert response.status_code == 422
+    messages = [record.getMessage() for record in caplog.records if record.name == "gymvision.access"]
+    assert messages == ["GET /api/v1/videos/{video_id} 422"]
