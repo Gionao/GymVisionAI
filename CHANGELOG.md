@@ -2,6 +2,8 @@
 
 ## In sviluppo · v0.1.0
 
+- Step 08. Player PTS con frame-step esatto, proxy pulito e annotato, overlay a livelli, marker di qualità e tracking ed esportazioni verificabili con landmark facciali disattivati per impostazione predefinita.
+
 - Step 07. Dashboard Angular con diagnostica locale, upload e coda annullabile, Live Studio con FPS e pairing, archivio soggetto al consenso, benchmark storico e stati espliciti per i dati indisponibili.
 
 - Revisione Step 07. Timeout sulle letture live e regressione Playwright per la perdita di risposta e il recupero del servizio.
