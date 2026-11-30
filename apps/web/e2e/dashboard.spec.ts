@@ -80,7 +80,12 @@ test('rejects foreign origins at the web proxy and shows a service error', async
   expect((await request.get('/api/v1/capture-sessions', { headers })).status()).toBe(403);
   expect((await request.get('/capture-control/preview', { headers })).status()).toBe(403);
   expect((await request.post('/capture-control/source', { headers, data: { source: 'synthetic' } })).status()).toBe(403);
-  await page.route('**/capture-control/status', route => route.abort());
+  const statusPath = '**/capture-control/status';
+  await page.route(statusPath, () => {});
   await page.goto('/live');
-  await expect(page.getByRole('alert').filter({ hasText: 'Servizio live non raggiungibile' })).toBeVisible();
+  const offline = page.getByRole('alert').filter({ hasText: 'Servizio live non raggiungibile' });
+  await expect(offline).toBeVisible({ timeout: 8000 });
+  await page.unroute(statusPath);
+  await expect(offline).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Sorgente', exact: true })).toBeEnabled();
 });

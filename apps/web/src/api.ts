@@ -16,6 +16,8 @@ export interface Consumer { state: string; completed: number; skipped: number; l
 export interface LiveStatus { source_id: string | null; state: string; observed_fps: number | null; source_dropped: number | null; consumers: Partial<Record<'pose' | 'record', Consumer>> }
 export interface SourceSelection { source: string; index: number; width: number; height: number; fps: number; camera_id: string | null; athlete_id: string | null }
 
+const captureTimeout = 4000;
+
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
@@ -42,13 +44,13 @@ export class Api {
     }, { headers: { 'Idempotency-Key': key } });
   }
   cancel(id: string) { return this.http.post<Job>(`/api/v1/analyses/${id}/cancel`, null); }
-  liveStatus() { return this.http.get<LiveStatus>('/capture-control/status'); }
-  sources() { return this.http.get<{ sources: string[]; mobile: boolean }>('/capture-control/sources'); }
+  liveStatus() { return this.http.get<LiveStatus>('/capture-control/status', { timeout: captureTimeout }); }
+  sources() { return this.http.get<{ sources: string[]; mobile: boolean }>('/capture-control/sources', { timeout: captureTimeout }); }
   devices() { return this.http.get<{ index: number }[]>('/capture-control/devices'); }
   selectSource(selection: SourceSelection) { return this.http.post<{ source_id: string }>('/capture-control/source', selection); }
   pair(selection: SourceSelection) { return this.http.post<{ url: string; expires_in_seconds: number }>('/capture-control/pair', selection); }
   qr(url: string) { return this.http.post('/capture-control/qr', { url }, { responseType: 'blob' }); }
-  frame(kind: 'preview' | 'overlay') { return this.http.get(`/capture-control/${kind}`, { params: kind === 'preview' ? { raw: 'true' } : {}, responseType: 'blob' }); }
+  frame(kind: 'preview' | 'overlay') { return this.http.get(`/capture-control/${kind}`, { params: kind === 'preview' ? { raw: 'true' } : {}, responseType: 'blob', timeout: captureTimeout }); }
   liveCommand(command: 'record' | 'infer' | 'stop' | 'revoke' | 'consumers/record/stop' | 'consumers/pose/stop') {
     return this.http.post<unknown>(`/capture-control/${command}`, command === 'infer' ? {} : null);
   }
