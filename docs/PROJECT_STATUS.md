@@ -1,5 +1,15 @@
 # Stato del progetto
 
+## 30 novembre 2026 · Fase 01 / Step 08
+
+Player e formati di export implementati su `feature/08-video-player-exports`, da `develop` al merge `5ad6ae6` della PR #8. Consultati AGENTS, prompt, ADR e riferimento PDF locale, con digest corrispondente al registro.
+
+Il player seleziona run e modello e sincronizza i due proxy H.264 via indice PTS. Il frame-step decodifica il fotogramma esatto, anche per gli originali con PTS non nullo. Il Canvas espone livelli indipendenti. I marker indicano qualità, tracking e annotazioni temporanee. L'export comprende MP4, JSON, CSV, Parquet, rapporti e ZIP con manifest e checksum. Coordinate facciali escluse per impostazione predefinita. La migrazione `0003_replay_proxy` registra il proxy pulito.
+
+Su Windows con PostgreSQL 16.16 isolato, FFmpeg 7.1.1, PyAV 15.1.0, Node 22.22.3 e Angular 21.2.26, superati 50 test Python e 11 subtest, 5 test unitari TypeScript e 5 scenari Playwright su Edge. Superate build, regressioni PowerShell, generazione SQL Alembic, `pip check` e audit npm di produzione. Sul MOV sintetico verificati 7 PTS con origine a 1 s e intervalli diseguali, gli stessi istanti sui due proxy e corrispondenza tra lo snapshot ruotato di 90° e il decoder. Il bundle iniziale rilevato è 269,13 kB. La prima integrazione aveva rilevato il vincolo DB per il proxy pulito, corretto con la migrazione.
+
+Confronto disponibile quando il run comprende il proxy pulito. Gli originali dipendono dal codec supportato dal browser. Restano da caratterizzare Safari, Firefox, clip lunghe e prestazioni su materiali autorizzati. Le prove sintetiche non misurano validità ginnica, latenza di inferenza o GPU. Lo Step 09 richiede integrazione in `develop`, dopo CI obbligatoria verde e approvazione del merge. [Guida tecnica](architecture/VIDEO_REPLAY_EXPORTS.md)
+
 ## 30 novembre 2026 · Fase 01 / Step 07
 
 Dashboard implementata su `feature/07-angular-dashboard` da `develop` sincronizzato, con Step 06 integrato dalla PR #6 (`fb5a9fe`). Consultati i prompt locali di Fase 01, gli ADR e il PDF di 23 pagine con SHA-256 corrispondente al registro.

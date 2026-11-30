@@ -36,6 +36,9 @@ import { Status } from '../status';
         @if (result(); as entry) {
           <p>{{ labels[entry.job.state] }}</p>
           @if (entry.run; as run) {
+            @if (entry.artifacts.length) {
+              <a class="button primary" [routerLink]="['/player', entry.job.video_id]" [queryParams]="{run: run.id}">Apri player ed esportazioni</a>
+            }
             <p>Modello {{ run.configuration.model_id ?? 'Non registrato' }} · Durata {{ format(run.duration_ms, 'ms') }}</p>
             @if (run.configuration.apparatus) { <p>Attrezzo {{ run.configuration.apparatus }}</p> }
             @if (run.error_code) { <p class="notice error">Errore di elaborazione ({{ run.error_code }})</p> }

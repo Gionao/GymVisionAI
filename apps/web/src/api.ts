@@ -9,7 +9,7 @@ export interface Model { id: string; version: string | null; profiles?: Profile[
 export interface Job { id: string; video_id: string; state: JobState; cancel_requested: boolean; created_at: string }
 export interface Video { id: string; athlete_id: string; size_bytes: number; created_at: string }
 export interface Capture { id: string; camera_id: string; athlete_id: string; created_at: string; ended_at: string | null }
-export interface Run { state: JobState; configuration: { model_id?: string; apparatus?: string | null }; runtime: Record<string, unknown> | null; duration_ms: number | null; error_code: string | null }
+export interface Run { id: string; state: JobState; configuration: { model_id?: string; apparatus?: string | null }; runtime: Record<string, unknown> | null; duration_ms: number | null; error_code: string | null }
 export interface Result { job: Job; run: Run | null; artifacts: { id: string; kind: string }[] }
 export interface Diagnostics { database: string; verified_pose_device: 'cpu'; pose_interpreter_present: boolean; max_upload_bytes: number }
 export interface Consumer { state: string; completed: number; skipped: number; latency_ns: number | null }

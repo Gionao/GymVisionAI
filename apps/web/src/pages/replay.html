@@ -1,0 +1,131 @@
+<a routerLink="/archivio">Torna all’archivio</a>
+<h1>Player e esportazioni</h1>
+<gv-status [loading]="loading()" [error]="error()" />
+@if (!loading() && !error() && !runs().length) {
+  <p>Nessuna elaborazione completata per questo filmato.</p>
+}
+@if (runs().length) {
+  <label class="run-selector">Elaborazione e modello
+    <select #choice [value]="run()?.id ?? ''" (change)="choose(choice.value)">
+      @for (item of runs(); track item.id) {
+        <option [value]="item.id">{{ item.model ?? 'Modello non registrato' }} {{ item.version ?? '' }} · {{ item.created_at.slice(0, 19).replace('T', ' ') }} · {{ item.id.slice(0, 8) }}</option>
+      }
+    </select>
+  </label>
+}
+<section class="panel player" #stage [hidden]="!replay()">
+  <div class="actions" aria-label="Vista del filmato">
+    <button type="button" [attr.aria-pressed]="mode() === 'original'" (click)="setMode('original')">Originale</button>
+    <button type="button" [disabled]="!replay()?.clean_artifact" [attr.aria-pressed]="mode() === 'clean'" (click)="setMode('clean')">Overlay dinamico</button>
+    <button type="button" [attr.aria-pressed]="mode() === 'annotated'" (click)="setMode('annotated')">Elaborato</button>
+    <button type="button" [disabled]="!replay()?.clean_artifact" [attr.aria-pressed]="mode() === 'compare'" (click)="setMode('compare')">Affianca</button>
+  </div>
+  @if (replay() && !replay()?.clean_artifact) { <p class="muted">Per le analisi precedenti, l’overlay dinamico è disponibile sul fotogramma originale indicizzato.</p> }
+  @if (mode() === 'original') { <p class="muted">La timeline indicizzata apre i fotogrammi esatti. Il filmato originale usa i controlli del browser.</p> }
+  <div class="screens" [class.comparison]="mode() === 'compare'">
+    <div class="viewport">
+      <div class="media-plane" [style.transform]="'translate(' + panX() + '%, ' + panY() + '%) scale(' + zoom() + ')'">
+        <video #primary [src]="mediaUrl()" [class.stepped]="snapshot() !== null" [controls]="mode() === 'original'"
+          playsinline preload="metadata" (loadedmetadata)="mediaReady()" (timeupdate)="timeUpdate()" (seeking)="redraw()" (seeked)="seekComplete()"
+          (play)="onPlay(true)" (pause)="onPlay(false)" (ended)="onPlay(false)"
+          (error)="replay() && mediaError()" aria-label="Filmato principale"></video>
+        @if (stillUrl(); as still) {
+          <img [src]="still" alt="Fotogramma indicizzato" (load)="stillReady(still)" (error)="mediaError()">
+        }
+        <canvas #canvas aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="viewport" [hidden]="mode() !== 'compare'">
+      <div class="media-plane" [style.transform]="'translate(' + panX() + '%, ' + panY() + '%) scale(' + zoom() + ')'">
+        <video #secondary [src]="mode() === 'compare' ? mediaUrl(true) : null" [class.stepped]="snapshot() !== null"
+          muted playsinline preload="metadata" aria-label="Filmato elaborato"></video>
+        @if (mode() === 'compare' && stillUrl(true); as still) { <img [src]="still" alt="Fotogramma elaborato indicizzato" (error)="mediaError()"> }
+      </div>
+    </div>
+  </div>
+  @if (replay(); as media) {
+    <div class="readout">
+      <span>Proxy {{ media.mapping.proxy_width }} × {{ media.mapping.proxy_height }}</span>
+      <span>FPS medi {{ media.average_rate ? fps(media.average_rate) : 'non disponibili' }}</span>
+      <span>Fotogramma {{ index() + 1 }} / {{ media.timing.length }}</span>
+      <span>PTS sorgente <output>{{ media.timing[index()][1] }} · {{ sourceTime() }} s</output></span>
+    </div>
+    <label>Timeline per fotogramma
+      <input #timeline type="range" min="0" [max]="media.timing.length - 1" [value]="index()"
+        [attr.aria-valuetext]="'Fotogramma ' + (index() + 1)" (input)="seek(timeline.valueAsNumber, false)"
+        (change)="seek(timeline.valueAsNumber, mode() === 'original')">
+    </label>
+    <div class="actions transport">
+      <button type="button" class="primary" (click)="togglePlay()">{{ playback() ? 'Pausa' : 'Riproduci' }}</button>
+      <button type="button" [disabled]="index() === 0" (click)="seek(index() - 1, true)">Frame precedente</button>
+      <button type="button" [disabled]="index() >= media.timing.length - 1" (click)="seek(index() + 1, true)">Frame successivo</button>
+      <label>Velocità <select #speed [value]="rate()" (change)="changeRate(+speed.value)">
+        <option value="0.25">0,25×</option><option value="0.5">0,5×</option>
+        <option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+      </select></label>
+      <button type="button" (click)="fullscreen(stage)">Schermo intero</button>
+    </div>
+    <details>
+      <summary>Zoom, posizione e overlay</summary>
+      <div class="grid">
+        <label>Zoom {{ zoom() }}× <input #scale type="range" min="1" max="4" step="0.25" [value]="zoom()" (input)="zoom.set(scale.valueAsNumber)"></label>
+        <label>Posizione orizzontale <input #horizontal type="range" min="-100" max="100" [value]="panX()" (input)="panX.set(horizontal.valueAsNumber)"></label>
+        <label>Posizione verticale <input #vertical type="range" min="-100" max="100" [value]="panY()" (input)="panY.set(vertical.valueAsNumber)"></label>
+      </div>
+      <fieldset class="form-fields"><legend>Livelli dell’overlay dinamico</legend>
+        <div class="actions">
+          @for (layer of layers; track layer[0]) {
+            <label class="inline"><input #enabled type="checkbox" [checked]="options()[layer[0]]" (change)="toggleLayer(layer[0], enabled.checked)"> {{ layer[1] }}</label>
+          }
+        </div>
+      </fieldset>
+    </details>
+  }
+</section>
+@if (replay()) {
+  <div class="grid">
+    <section class="panel">
+      <h2>Marker e qualità del frame</h2>
+      <label>Annotazione temporanea <input #note type="text" maxlength="120"></label>
+      <button type="button" (click)="mark(note)">Marca fotogramma</button>
+      <ul class="rows">
+        @for (marker of markers(); track $index) {
+          <li><button type="button" (click)="seek(marker.index, true)">Frame {{ marker.index + 1 }}</button> {{ marker.label }}</li>
+        }
+      </ul>
+      <details>
+        <summary>Marker di qualità e tracking</summary>
+        <ul class="rows">
+          @for (marker of replay()?.markers; track $index) {
+            <li><button type="button" (click)="seek(marker.index, true)">Frame {{ marker.index + 1 }}</button>
+              {{ marker.kind === 'tracking' ? 'Tracking · ' + tracking(marker.code) : 'Qualità · ' + quality(marker.code) }}</li>
+          } @empty { <li>Nessuna variazione registrata.</li> }
+        </ul>
+        @if (replay()?.markers_truncated) { <p>Mostrati i primi 1.000 marker.</p> }
+      </details>
+      @if (frame(); as current) {
+        <p>Tracking {{ tracking(current.track_state) }}</p>
+        <ul class="rows">
+          @for (signal of current.quality; track signal.code) {
+            <li>{{ quality(signal.code) }} · {{ signal.provenance === 'observed' ? 'osservato' : 'euristico' }}</li>
+          }
+        </ul>
+      }
+    </section>
+    <section class="panel">
+      <h2>Esportazioni</h2>
+      <label class="inline"><input #face type="checkbox" [checked]="faces()" (change)="faces.set(face.checked)"> Includi landmark facciali nei dati</label>
+      <p class="muted">L’MP4 annotato conserva i pixel originali. I dati facciali richiedono una selezione esplicita.</p>
+      <ul class="rows">
+        @for (format of formatOptions; track format[0]) {
+          <li class="split">
+            <label class="inline"><input #selected type="checkbox" [checked]="exports().includes(format[0])"
+              (change)="toggleExport(format[0], selected.checked)"> {{ format[1] }}</label>
+            <a [href]="exportUrl(format[0])" [attr.aria-label]="'Scarica ' + format[1]">Scarica</a>
+          </li>
+        }
+      </ul>
+      @if (exports().length) { <a class="button primary" [href]="exportUrl()">Scarica ZIP selezionato</a> }
+    </section>
+  </div>
+}

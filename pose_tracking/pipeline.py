@@ -163,6 +163,9 @@ class PosePipeline:
 
                 mapping = VideoWriter().write_proxy(reader, bundle / "overlay.mp4", max_edge,
                                                     cancel, progress, render=render)
+            clean_mapping = VideoWriter().write_proxy(reader, bundle / "clean.mp4", max_edge, cancel)
+            if clean_mapping != mapping:
+                raise VideoError("Clean and annotated proxy timelines differ")
             check_cancel(cancel)
             (bundle / "mapping.json").write_text(
                 json.dumps({"mapping": asdict(mapping), "schema_id": schema.schema_id,

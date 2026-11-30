@@ -8,6 +8,7 @@ const routes: Routes = [
   { path: '', title: 'Dashboard · GymVision', loadComponent: () => import('./pages/dashboard').then(m => m.Dashboard) },
   { path: 'nuova-analisi', title: 'Nuova analisi · GymVision', loadComponent: () => import('./pages/analysis').then(m => m.Analysis) },
   { path: 'live', title: 'Live Studio · GymVision', loadComponent: () => import('./pages/live').then(m => m.Live) },
+  { path: 'player/:video', title: 'Player · GymVision', loadComponent: () => import('./pages/replay').then(m => m.ReplayPage) },
   { path: 'archivio', title: 'Archivio · GymVision', loadComponent: () => import('./pages/archive').then(m => m.Archive) },
   { path: 'dataset', title: 'Dataset · GymVision', loadComponent: () => import('./pages/availability').then(m => m.Dataset) },
   { path: 'benchmark', title: 'Benchmark · GymVision', loadComponent: () => import('./pages/availability').then(m => m.Benchmark) },
