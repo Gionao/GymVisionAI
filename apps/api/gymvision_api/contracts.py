@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 State = Literal["queued", "running", "completed", "failed", "cancelled", "interrupted"]
-CameraKind = Literal["usb", "integrated", "virtual", "capture_card", "ip", "iphone", "rtmp"]
+CameraKind = Literal["usb", "integrated", "virtual", "capture_card", "ip", "iphone", "rtmp", "smartphone"]
 
 
 class Input(BaseModel):

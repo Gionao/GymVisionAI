@@ -1,0 +1,3 @@
+-r ../pose_tracking/requirements.txt
+aiortc==1.14.0
+qrcode==8.2
