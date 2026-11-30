@@ -8,7 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from .dataset import router as dataset_router
 from .database import BackendSettings, DatabaseConfigurationError
+from .experiments import router as experiments_router
 from .repository import Problem
 from .replay import router as replay_router
 from .routes import peer_allowed, router, socket_router
@@ -89,6 +91,8 @@ def create_app(settings: BackendSettings | None = None):
                        expose_headers=["Location", "Content-Range"])
     app.include_router(router)
     app.include_router(replay_router)
+    app.include_router(dataset_router)
+    app.include_router(experiments_router)
     app.include_router(socket_router)
     return app
 

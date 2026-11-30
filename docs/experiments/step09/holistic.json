@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "experiment": "step09-synthetic-v1",
+  "model": {
+    "model_id": "mediapipe-holistic-legacy",
+    "version": "0.10.21",
+    "profile": "high_detail",
+    "runtime": "mediapipe",
+    "runtime_version": "0.10.21",
+    "requested_device": "cpu",
+    "effective_device": "cpu",
+    "fallback_reason": null
+  },
+  "model_sha256": "d07b5e69308411161286ea4e48be2ea3e9ab62745143fcb0cb4acced0517e341",
+  "corpus": {
+    "blank": {
+      "width": 640,
+      "height": 480,
+      "sha256_rgb": "882abee48dc122cc94fecac23387f9061ce60b5fe4386e16c4b458d8c761fa70"
+    },
+    "illustration": {
+      "width": 640,
+      "height": 480,
+      "sha256_rgb": "414c22bdbd1aa3b4ab5aeb1fe8b810e8c6eabd8b982a13f21311488030dbe516"
+    },
+    "inverted": {
+      "width": 640,
+      "height": 480,
+      "sha256_rgb": "be1dc6358e7e70963d8a316bc92561c6781f94f3b645f8d59e4dad50f5945ba7"
+    },
+    "occluded": {
+      "width": 640,
+      "height": 480,
+      "sha256_rgb": "f8273590a4b8722ff6092c36770ee7cff758d654f2bb59ca5a176433e0780668"
+    }
+  },
+  "corpus_kind": "synthetic",
+  "warmup_per_fixture": 3,
+  "iterations_per_fixture": 15,
+  "fixtures": {
+    "blank": {
+      "mean_ms": 36.00108000197603,
+      "p50_ms": 35.39380000438541,
+      "p95_ms": 41.056200009188615,
+      "inference_fps": 27.776944467919073,
+      "diagnostics": {
+        "core_available": 0,
+        "core_missing": 12,
+        "additional_coverage": {},
+        "feet_available": 0,
+        "accuracy": null
+      }
+    },
+    "illustration": {
+      "mean_ms": 117.06557999908303,
+      "p50_ms": 115.89969998749439,
+      "p95_ms": 149.54922000324586,
+      "inference_fps": 8.54222052295673,
+      "diagnostics": {
+        "core_available": 12,
+        "core_missing": 0,
+        "additional_coverage": {
+          "face": 468
+        },
+        "feet_available": 4,
+        "accuracy": null
+      }
+    },
+    "inverted": {
+      "mean_ms": 110.72635999783718,
+      "p50_ms": 109.91049998847302,
+      "p95_ms": 122.70305999845732,
+      "inference_fps": 9.031273131524715,
+      "diagnostics": {
+        "core_available": 12,
+        "core_missing": 0,
+        "additional_coverage": {
+          "face": 468
+        },
+        "feet_available": 4,
+        "accuracy": null
+      }
+    },
+    "occluded": {
+      "mean_ms": 115.63409333272527,
+      "p50_ms": 113.48860000725836,
+      "p95_ms": 133.0305900046369,
+      "inference_fps": 8.64796852881963,
+      "diagnostics": {
+        "core_available": 12,
+        "core_missing": 0,
+        "additional_coverage": {
+          "face": 468
+        },
+        "feet_available": 4,
+        "accuracy": null
+      }
+    }
+  },
+  "video": {
+    "frames": 60,
+    "expected_frames": 60,
+    "missing_decoded_frames": 0,
+    "seconds": 5.273275100000319,
+    "fps": 11.378128176926777,
+    "inference_seconds": 5.217722499946831,
+    "scope": "open_decode_rgb_infer",
+    "camera_drop": null
+  },
+  "resources": {
+    "platform": "Windows",
+    "python": "3.12.10",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpus": 20,
+    "opencv": "4.11.0",
+    "pyav": "15.1.0",
+    "provider": "MediaPipe CPU",
+    "duration_seconds": 13.787992800003849,
+    "max_sampled_rss_bytes": 335511552,
+    "process_cpu_percent_one_core": 111.62339017174206,
+    "vram_bytes": null,
+    "gpu_utilization": null,
+    "energy_joules": null
+  },
+  "temporal_quality": {
+    "jitter": null,
+    "tracking_losses": null,
+    "tracking_resets": null,
+    "left_right_swaps": null,
+    "oks": null
+  }
+}

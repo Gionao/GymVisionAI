@@ -13,9 +13,9 @@ test('uses local services and exposes accessible navigation on a narrow viewport
   await expect(page.locator('main')).toBeFocused();
   await page.getByRole('button', { name: 'Tema scuro' }).click();
   await page.getByRole('link', { name: 'Dataset' }).click();
-  await expect(page.getByText(/non espone ancora il catalogo/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Versioni registrate' })).toBeVisible();
   await page.getByRole('link', { name: 'Benchmark' }).click();
-  await expect(page.getByText(/non misurato/i)).toBeVisible();
+  await expect(page.getByText('Non misurata', { exact: true }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Impostazioni' }).click();
   await expect(page.getByText('PostgreSQL raggiungibile.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

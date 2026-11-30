@@ -10,8 +10,8 @@ const routes: Routes = [
   { path: 'live', title: 'Live Studio · GymVision', loadComponent: () => import('./pages/live').then(m => m.Live) },
   { path: 'player/:video', title: 'Player · GymVision', loadComponent: () => import('./pages/replay').then(m => m.ReplayPage) },
   { path: 'archivio', title: 'Archivio · GymVision', loadComponent: () => import('./pages/archive').then(m => m.Archive) },
-  { path: 'dataset', title: 'Dataset · GymVision', loadComponent: () => import('./pages/availability').then(m => m.Dataset) },
-  { path: 'benchmark', title: 'Benchmark · GymVision', loadComponent: () => import('./pages/availability').then(m => m.Benchmark) },
+  { path: 'dataset', title: 'Dataset · GymVision', loadComponent: () => import('./pages/dataset').then(m => m.Dataset) },
+  { path: 'benchmark', title: 'Benchmark · GymVision', loadComponent: () => import('./pages/benchmark').then(m => m.Benchmark) },
   { path: 'impostazioni', title: 'Impostazioni · GymVision', loadComponent: () => import('./pages/settings').then(m => m.Settings) },
   { path: '**', redirectTo: '' },
 ];
