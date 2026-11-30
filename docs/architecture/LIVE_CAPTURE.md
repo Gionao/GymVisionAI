@@ -48,6 +48,8 @@ La prova Edge headless ha attraversato la pagina HTTPS e la segnalazione JavaScr
 
 La prova su iPhone 13 con Safari ha ricevuto 50 frame a 360 × 640 e 25,0 FPS osservati. La coda WebRTC ha scartato 2 frame. Il contatore RTP riportava 47 pacchetti ricevuti e 0 persi all'ultimo campionamento. La registrazione ha scritto 40 frame senza scarti al checkpoint, la posa ha elaborato 5 campioni e ne ha saltati 31. L'MP4 è stato pubblicato nel catalogo e il file di coordinate era presente. La revoca ha chiuso il flusso. Le versioni iOS e Safari non sono state rilevate.
 
+La webcam integrata ACER HD User Facing, indice DirectShow 0, ha consegnato 51 frame a 640 × 480 e 29,7 FPS osservati con 30 FPS richiesti. La registrazione ha scritto 44 frame senza scarti di coda, con PTS MP4 identici a quelli della timeline. La posa ha elaborato 11 campioni e ne ha saltati 32 al checkpoint. Anteprima, overlay, coordinate, pubblicazione dell'MP4, rilascio e riapertura con nuovi frame sono stati verificati. Il driver non esponeva un conteggio delle perdite della sorgente.
+
 ## Matrice e verifica manuale
 
 | Sorgente | Stato | Evidenza o verifica rimanente |
@@ -58,7 +60,8 @@ La prova su iPhone 13 con Safari ha ricevuto 50 frame a 360 × 640 e 25,0 FPS os
 | iPhone 13 con Safari | Verificato | LAN e CA di test, stream 360 × 640, registrazione, posa progressiva e revoca |
 | Samsung Galaxy con Samsung Internet | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
 | Samsung Galaxy con Chrome | Non testato | Prova separata sullo stesso dispositivo |
-| USB, integrata, virtuale, scheda di acquisizione | Non testato | Windows rileva ACER HD User Facing. DirectShow apre gli indici 0, 1 e 2 a 640 × 480 con FPS non dichiarati. Acquisizione da provare su scena autorizzata |
+| ACER HD User Facing, webcam integrata | Verificato | DirectShow 0, 640 × 480, 29,7 FPS osservati, registrazione, posa e riapertura |
+| USB, virtuale, scheda di acquisizione | Non testato | Enumerate NVIDIA Broadcast e OBS Virtual Camera, acquisizione da provare |
 | HTTP MPEG-TS | Sperimentale | Decodifica di 8 frame sintetici MPEG-TS e blocco redirect verificati. Camera IP reale da provare |
 | RTMP su loopback | Sperimentale | Publisher sintetico FFmpeg verificato |
 | RTSP | Non testato | Adapter assente, serve isolamento verificabile della destinazione |
