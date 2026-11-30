@@ -1,6 +1,6 @@
 # Step 06 · Cattura live Windows e pairing smartphone
 
-Base `develop`, branch `feature/06-live-capture`. Richiesta di revisione con accettazione parziale.
+Base `develop`, branch `feature/06-live-capture`. Step 06 concluso con successo e accettato con i limiti riportati di seguito.
 
 ## Modifiche
 

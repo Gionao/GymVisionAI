@@ -1,6 +1,6 @@
 # ADR-0006 · Cattura live Windows e WebRTC locale
 
-Stato proposto per lo Step 06.
+Stato accettato alla chiusura dello Step 06, il 30 novembre 2026.
 
 Il coordinatore gestisce una sorgente attiva per processo. Anteprima, posa e registrazione consumano in parallelo con limiti distinti. L'inferenza campiona in base al tempo di servizio e usa la pipeline Pose Lite CPU. La registrazione conserva la relazione fra tempo monotono e PTS dei frame in un file separato. La console rimane su loopback.
 
