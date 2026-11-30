@@ -58,7 +58,16 @@ class CameraView(CameraInput):
     created_at: datetime
 
 
+class CaptureView(BaseModel):
+    id: UUID
+    camera_id: UUID
+    athlete_id: UUID
+    created_at: datetime
+    ended_at: datetime | None
+
+
 class AnalysisInput(Input):
+    apparatus: Label | None = None
     video_id: UUID
     model_id: str = Field(default="mediapipe-pose-lite", min_length=1, max_length=64)
     profile: Literal["body", "wholebody", "high_detail"] = "body"

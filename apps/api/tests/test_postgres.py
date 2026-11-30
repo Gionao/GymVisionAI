@@ -66,13 +66,15 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
         "label": camera.json()["label"], "kind": "virtual", "enabled": False}).json()["enabled"] is False
     athlete, video, original = create_video(backend, tmp_path)
     key = str(uuid4())
-    job = enqueue(client, video, key, max_edge=320, requested_device="gpu", allow_cpu_fallback=True)
-    assert enqueue(client, video, max_edge=320, requested_device="gpu", allow_cpu_fallback=True) == job
+    options = dict(max_edge=320, requested_device="gpu", allow_cpu_fallback=True, apparatus="Trave")
+    job = enqueue(client, video, key, **options)
+    assert enqueue(client, video, **options) == job
     conflict = client.post("/api/v1/analyses", json={"video_id": video}, headers={"Idempotency-Key": key})
     assert conflict.status_code == 409
     run_worker(settings, once=True)
     result = client.get(f"/api/v1/analyses/{job}/results").json()
     assert result["job"]["state"] == "completed", result["run"]["error_code"]
+    assert result["run"]["configuration"]["apparatus"] == "Trave"
     assert result["run"]["runtime"]["effective_device"] == "cpu"
     assert result["run"]["runtime"]["requested_device"] == "gpu"
     assert result["run"]["schema_id"] and result["run"]["duration_ms"] >= 0
@@ -180,12 +182,33 @@ def test_live_recording_links_smartphone_session_and_observes_revocation(backend
     selection = Selection(source="synthetic", athlete_id=athlete_id, camera_id=camera_id)
     session = Session()
     output = tmp_path / "live"
-    app = operator_app(session, Pairing(), 8016, output, None)
+    pairing = Pairing()
+    phone_origin = "https://mobile.invalid:8446"
+    dashboard_origin = "http://127.0.0.1:4271"
+    app = operator_app(session, pairing, 8016, output, None,
+                       phone_origin=phone_origin, dashboard_origin=dashboard_origin)
     with TestClient(app, base_url="http://127.0.0.1:8016", client=("127.0.0.1", 45000)) as operator:
+        headers = {"origin": dashboard_origin}
+        assert operator.get("/sources", headers=headers).json()["mobile"] is True
+        payload = {"source": "mobile", "athlete_id": athlete_id, "camera_id": camera_id}
+        issue = operator.post("/pair", json=payload, headers=headers)
+        assert issue.status_code == 200
+        assert issue.headers["cache-control"] == "no-store"
+        assert issue.json()["expires_in_seconds"] == pairing.lifetime_seconds
+        url = issue.json()["url"]
+        assert url.startswith(phone_origin + "/#")
+        qr = operator.post("/qr", json={"url": url}, headers=headers)
+        assert qr.status_code == 200 and qr.headers["content-type"] == "image/svg+xml"
+        assert operator.post("/revoke", headers=headers).status_code == 200
+        assert pairing.key is None
         session.start(SyntheticSource(), **consent_context(selection, {"smartphone"}))
         try:
             wait_for(lambda: session.count >= 3)
             capture_id = session.status()["capture_id"]
+            listed = client.get("/api/v1/capture-sessions")
+            assert listed.status_code == 200
+            assert listed.headers["cache-control"] == "no-store"
+            assert capture_id in [entry["id"] for entry in listed.json()]
             recording = operator.post("/record")
             assert recording.status_code == 200
             destination = output / recording.json()["artifact"]
@@ -199,6 +222,7 @@ def test_live_recording_links_smartphone_session_and_observes_revocation(backend
             assert client.post(consent_url, json={"granted": False}).status_code == 201
             wait_for(lambda: session.state == "consent_revoked")
             assert operator.get("/preview").status_code == 204
+            assert capture_id not in [entry["id"] for entry in client.get("/api/v1/capture-sessions").json()]
             assert client.get(f"/api/v1/videos/{video_id}/download").status_code == 409
         finally:
             session.close()

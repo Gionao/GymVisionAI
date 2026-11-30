@@ -14,12 +14,12 @@ from sqlalchemy import and_, func, insert, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from .contracts import (AnalysisInput, AthleteInput, AthleteView, CameraInput, CameraView,
-                        ConsentInput, ConsentView, JobView, ResultView, RunView, VideoView)
+                        CaptureView, ConsentInput, ConsentView, JobView, ResultView, RunView, VideoView)
 from .database import DatabaseConfigurationError
 from .repository import (Problem, audit, enqueue, get_row, job_access, job_runs, lock_organization,
                          permitted_video, registry_entries, request_cancel, require_consent,
                          require_row, run_artifacts, scoped)
-from .schema_v1 import (LOCAL_ORG, analysis_jobs, analysis_runs, athletes, cameras, consents,
+from .schema_v1 import (LOCAL_ORG, analysis_jobs, analysis_runs, athletes, cameras, capture_sessions, consents,
                         media_assets, pose_artifacts, videos)
 from .storage import ARTIFACTS, StorageError, probe_video, storage_path
 
@@ -233,6 +233,19 @@ async def upload_video(request: Request, response: Response, athlete_id: UUID,
     return video
 
 
+@router.get("/capture-sessions", response_model=list[CaptureView])
+def list_capture_sessions(request: Request, limit: PageSize = 50):
+    latest = select(consents.c.granted).where(
+        consents.c.organization_id == capture_sessions.c.organization_id,
+        consents.c.athlete_id == capture_sessions.c.athlete_id,
+    ).order_by(consents.c.created_at.desc(), consents.c.id.desc()).limit(1).scalar_subquery()
+    query = select(capture_sessions).where(
+        capture_sessions.c.organization_id == LOCAL_ORG, latest.is_(True)
+    ).order_by(capture_sessions.c.created_at.desc(), capture_sessions.c.id).limit(limit)
+    with settings_of(request).engine.connect() as connection:
+        return [dict(row) for row in connection.execute(query).mappings()]
+
+
 @router.get("/videos", response_model=list[VideoView])
 def list_videos(request: Request, limit: PageSize = 50):
     latest = select(consents.c.granted).where(
@@ -296,8 +309,10 @@ def withdraw_video(video_id: UUID, request: Request):
 def start_analysis(body: AnalysisInput, request: Request, response: Response,
                    idempotency_key: Annotated[str | None, Header(min_length=1, max_length=128)] = None):
     with settings_of(request).engine.begin() as connection:
-        job = enqueue(connection, body.video_id,
-                      body.model_dump(mode="json", exclude={"video_id"}), idempotency_key)
+        configuration = body.model_dump(mode="json", exclude={"video_id"})
+        if configuration["apparatus"] is None:
+            del configuration["apparatus"]
+        job = enqueue(connection, body.video_id, configuration, idempotency_key)
     response.headers["Location"] = f"/api/v1/analyses/{job['id']}"
     return job
 
