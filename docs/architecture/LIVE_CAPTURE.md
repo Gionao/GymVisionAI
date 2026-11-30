@@ -46,6 +46,8 @@ Docker Engine 29.9.3 e PostgreSQL 16.16 hanno permesso la suite completa su Wind
 
 La prova Edge headless ha attraversato la pagina HTTPS e la segnalazione JavaScript con camera simulata. Il browser ha riportato 1280 × 720 a 20 FPS. Il ricevitore ha osservato 640 × 360 e 24,1 FPS su 11 frame iniziali.
 
+La prova su iPhone 13 con Safari ha ricevuto 50 frame a 360 × 640 e 25,0 FPS osservati. La coda WebRTC ha scartato 2 frame. Il contatore RTP riportava 47 pacchetti ricevuti e 0 persi all'ultimo campionamento. La registrazione ha scritto 40 frame senza scarti al checkpoint, la posa ha elaborato 5 campioni e ne ha saltati 31. L'MP4 è stato pubblicato nel catalogo e il file di coordinate era presente. La revoca ha chiuso il flusso. Le versioni iOS e Safari non sono state rilevate.
+
 ## Matrice e verifica manuale
 
 | Sorgente | Stato | Evidenza o verifica rimanente |
@@ -53,7 +55,7 @@ La prova Edge headless ha attraversato la pagina HTTPS e la segnalazione JavaScr
 | Sintetica e MP4 riprodotto come stream | Verificato | Timestamp, registrazione, PTS, sovraccarico, inferenza Pose Lite CPU |
 | WebRTC con peer sintetico Python | Verificato | Ricezione video, riuso token rifiutato, revoca e rilascio |
 | Edge 158.0.4370.45 su Windows | Verificato | Camera simulata, HTTPS con chiave pubblica associata al certificato di test, WebRTC senza tracce audio e revoca |
-| iPhone 13 con Safari | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
+| iPhone 13 con Safari | Verificato | LAN e CA di test, stream 360 × 640, registrazione, posa progressiva e revoca |
 | Samsung Galaxy con Samsung Internet | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
 | Samsung Galaxy con Chrome | Non testato | Prova separata sullo stesso dispositivo |
 | USB, integrata, virtuale, scheda di acquisizione | Non testato | Windows rileva ACER HD User Facing. DirectShow apre gli indici 0, 1 e 2 a 640 × 480 con FPS non dichiarati. Acquisizione da provare su scena autorizzata |
