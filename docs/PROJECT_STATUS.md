@@ -10,6 +10,12 @@ Eseguiti tre benchmark CPU `step09-synthetic-v1` su Windows nativo, Python 3.12.
 
 Su PostgreSQL 16.16 isolato e Edge, superati 53 test Python e 11 subtest, 5 unitari TypeScript e 6 scenari Playwright. Superate build Angular, regressioni PowerShell, SQL Alembic, pip check e audit npm di produzione. Verificati deduplica, hash, rifiuto dei link dopo revoca, training separato e conferma delle copie. L'import in installazioni CVAT e Label Studio non è stato eseguito. La CI remota e il merge restano da eseguire dopo pubblicazione e approvazione. [Protocollo](research/DATASET_PROTOCOL.md)
 
+### Revisione qualità dello Step 09
+
+Riesaminati diff rispetto a `develop` (`d83e7c5`), prompt, specifiche, PDF tecnico e ADR. Il calcolo PCK rifiuta ora una coordinata dichiarata visibile se non è numerica, finita o interna al frame orientato. La regressione include valori fuori quadro e tipi non ammessi. I record sintetici eseguiti senza ground truth restano invariati. Il controllo del tree Git per formati, dimensioni e pattern di credenziali non ha generato segnalazioni.
+
+Le regressioni locali hanno superato 54 test Python, 16 subtest, 5 unitari TypeScript e 6 scenari Playwright su Edge. Da validare l'import in CVAT e Label Studio e le misure di qualità su annotazioni autorizzate. La PR e la CI remota attendono la pubblicazione del branch. Nessuna nuova misura prestazionale è stata raccolta in revisione.
+
 ## 30 novembre 2026 · Fase 01 / Step 08
 
 Player e formati di export implementati su `feature/08-video-player-exports`, da `develop` al merge `5ad6ae6` della PR #8. Consultati AGENTS, prompt, ADR e riferimento PDF locale, con digest corrispondente al registro.
