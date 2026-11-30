@@ -1,5 +1,13 @@
 # Stato del progetto
 
+## 30 novembre 2026 ? Fase 01 / Step 06
+
+Step 05 integrato in develop con la PR #5, commit 7a1b158. Il branch feature/06-live-capture aggiunge la console Windows, la registrazione originale con timeline, Pose Lite CPU progressivo e il pairing WebRTC locale per Safari, Samsung Internet e Chrome. La revisione PostgreSQL 0002_mobile_camera aggiunge il tipo smartphone e conserva le camere iphone esistenti.
+
+Su Windows, Python 3.12.10, PyAV 15.1.0, aiortc 1.14.0 e FFmpeg 7.1.1. La suite con pytest ha prodotto 44 test passati, 3 saltati e 11 subtest passati. Verificati MP4 sintetico, PTS, timeout, riconnessione, sovraccarico, WebRTC con peer software e ingest RTMP locale con publisher sintetico. Console nativa HTTP 200 su loopback, pip check e SQL Alembic offline di upgrade e downgrade riusciti. Il daemon Docker non risponde sulla named pipe, quindi i tre test PostgreSQL non sono stati eseguiti.
+
+Accettazione parziale. Windows rileva la camera integrata, ma la cattura hardware richiede una scena autorizzata. Restano le prove su iPhone, Samsung Galaxy e camere IP. RTSP richiede un adapter che vincoli anche le destinazioni dopo redirect. Il PDF tecnico ? stato consultato dal riferimento locale con digest corrispondente. [Avvio e matrice](architecture/LIVE_CAPTURE.md)
+
 ## 28 novembre 2026 · Fase 01 / Step 05
 
 Step 04 integrato in `develop` con il merge `5368dca` della PR #4. Il branch `feature/05-backend-persistence` aggiunge revisione Alembic, API v1, upload e download locali, consensi, storico, WebSocket degli stati e worker PostgreSQL a slot singolo.

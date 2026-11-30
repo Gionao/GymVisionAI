@@ -1,0 +1,55 @@
+# Cattura live su Windows
+
+La console gestisce una sorgente, una registrazione e un processo di inferenza attivi per istanza. Registrazione e inferenza hanno controlli indipendenti. L'anteprima mostra l'ultimo fotogramma ricevuto e un secondo riquadro mostra l'ultimo fotogramma analizzato con il suo overlay. Per cambiare ROI, arrestare la posa e riavviarla con le coordinate normalizzate L, A, R, B.
+
+## Avvio
+
+Predisporre l'ambiente isolato e il bundle Pose Lite come nella [pipeline pose](POSE_TRACKING.md). Eseguire dalla radice del repository.
+
+```powershell
+.\.runtime\tracking\Scripts\python.exe -m pip install -r live_capture/requirements.txt
+.\.runtime\tracking\Scripts\python.exe -m pip install -r apps/api/requirements.lock
+.\.runtime\tracking\Scripts\python.exe -m live_capture
+```
+
+Aprire `http://127.0.0.1:8016`. La sorgente sintetica è disponibile senza database. Per riprodurre una fixture MP4/MOV sintetica in tempo reale passare `--fixture <file>` e scegliere la sorgente `file`. Per usare una camera reale avviare il PostgreSQL dedicato, eseguire `alembic upgrade head` come nella [guida backend](BACKEND_PERSISTENCE.md), creare l'atleta adulto di test, acquisire il consenso e registrare la camera tramite l'API dello Step 05. La console richiede gli ID effettivi di camera e atleta. Il tipo `smartphone` è disponibile in aggiunta alle registrazioni `iphone` esistenti.
+
+La console enumera i primi quattro indici DirectShow e mostra quelli aperti dal driver senza leggere frame in enumerazione. È possibile indicare fino all'indice 31. Larghezza, altezza e FPS opzionali sono richieste al driver. Stato e anteprima riportano risoluzione dei frame, modalità dichiarata dal driver e FPS osservati. Un worker terminabile isola i blocchi del driver.
+
+## Smartphone
+
+Configurare un indirizzo IPv4 privato del PC e un certificato TLS con SAN corrispondente al nome o all'indirizzo usato nel QR. Il certificato deve essere attendibile sia su iOS sia su Android. Configurare DNS locale se si usa un nome, limitare l'ingresso HTTPS e il traffico UDP WebRTC alla LAN autorizzata con la configurazione di rete del PC, e mantenere il servizio di controllo sul loopback.
+
+```powershell
+.\.runtime\tracking\Scripts\python.exe -m live_capture --lan 192.168.1.20 --subnet 192.168.1.0/24 --lan-name gymvision.lan --certificate <cert.pem> --key <key.pem>
+```
+
+Dal PC selezionare atleta e camera, generare il QR e aprirlo sul telefono. Toccare **Collega la camera** e concedere il permesso. La pagina mostra le impostazioni dichiarate dal browser. Leggere risoluzione e FPS effettivi dalla console PC. Il QR scade dopo 120 secondi ed è monouso. Revoca, chiusura della pagina e inattività chiudono il flusso. Generare un nuovo QR dopo la disconnessione. Il servizio LAN usa HTTPS solo per pagina e segnalazione, senza servizi STUN/TURN esterni. La risposta pubblica i soli candidati nella subnet autorizzata e nessun candidato in ingresso viene risolto o contattato a partire dall'offerta. L'audio è disabilitato.
+
+## IP e RTMP
+
+`--ip-config <file-locale>` consente alias verso stream HTTP MPEG-TS. Ogni voce ha `url`, `ip` (IPv4 privata letterale identica all'host nell'URL) e `port`. Passare l'alias come sorgente e usare una camera di tipo `ip`. Il client rifiuta redirect, URL con credenziali e host o porte fuori configurazione. FFmpeg tramite PyAV decodifica la risposta MPEG-TS senza accesso a URL secondari. Usare una rete camera controllata. HLS e RTSP restano fuori dalla build corrente. FFmpeg può aprire una destinazione diversa dopo un redirect RTSP, quindi la validazione del solo URL iniziale è insufficiente. [Implementazione RTSP FFmpeg 7.1.1](https://github.com/FFmpeg/FFmpeg/blob/n7.1.1/libavformat/rtsp.c)
+
+Per RTMP sperimentale passare `--rtmp-port <porta>`, scegliere `rtmp` e associare un record camera `rtmp`. Avviare subito un publisher locale su `rtmp://127.0.0.1:<porta>/live/capture`. La versione FFmpeg autonoma deve essere nel PATH o indicata in `GYMVISION_FFMPEG`. L'ingest RTMP ascolta sul loopback, accetta un publisher per volta e non espone audio.
+
+## Artefatti e misure
+
+La directory predefinita è `storage/live` sotto la radice di storage configurata. La registrazione completa contiene `original.mp4`, `timeline.jsonl` e `status.json`. Il video è ricodificato da RGB senza overlay. Ogni riga temporale collega Source ID, Camera ID, indice del frame, tempo monotono del PC e PTS MP4 in microsecondi. Le acquisizioni reali registrano la sessione in PostgreSQL e pubblicano il video con il contratto di storage dello Step 05. `video-id.txt` collega il risultato al catalogo. Un duplicato riusa il video preesistente. I file live sono dati operativi e restano fuori da Git.
+
+L'inferenza Pose Lite CPU usa il tracking dello Step 04 e produce JSONL progressivo con coordinate e segnali di qualità legati all'indice sorgente. Riduce il campionamento in base al tempo di servizio e mantiene al massimo un frame pendente o in elaborazione. La registrazione usa una coda separata da otto fotogrammi. In caso di coda piena conclude la registrazione con stato `overflow`, senza interrompere l'anteprima. Lo stato espone frame ricevuti, timeout, riconnessioni, scarti noti della sorgente, campioni saltati e latenza dell'ultimo frame elaborato o scritto nel processo locale. Quest'ultima decorre dalla ricezione sul PC. WebRTC espone anche pacchetti ricevuti e persi e jitter RTP, quando disponibili. La latenza camera-to-PC richiede invece una misurazione separata.
+
+## Matrice e verifica manuale
+
+| Sorgente | Stato | Evidenza o verifica rimanente |
+| --- | --- | --- |
+| Sintetica e MP4 riprodotto come stream | Verificato | Timestamp, registrazione, PTS, sovraccarico, inferenza Pose Lite CPU |
+| WebRTC con peer sintetico Python | Verificato | Ricezione video, riuso token rifiutato, revoca e rilascio |
+| iPhone 13 con Safari | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
+| Samsung Galaxy con Samsung Internet | Non testato | Prova con dispositivo, certificato attendibile e rete reale |
+| Samsung Galaxy con Chrome | Non testato | Prova separata sullo stesso dispositivo |
+| USB, integrata, virtuale, scheda di acquisizione | Non testato | Verificare ciascun driver e modalità sul dispositivo |
+| HTTP MPEG-TS | Sperimentale | Controlli di destinazione verificati, flusso camera da provare |
+| RTMP su loopback | Sperimentale | Publisher sintetico FFmpeg verificato |
+| RTSP | Non testato | Adapter assente, serve isolamento verificabile della destinazione |
+
+Per ogni dispositivo annotare modello, sistema, browser o driver, risoluzione richiesta ed effettiva e FPS osservati. Provare apertura, cambio sorgente, preview, registrazione simultanea con posa, rilascio e riapertura. Per i telefoni provare apertura QR via HTTPS, permesso negato, audio disabilitato, scadenza QR, revoca e interruzione Wi-Fi. Per IP e DirectShow provare disconnessione fisica e recupero. Usare fixture o riprese autorizzate di adulti.
