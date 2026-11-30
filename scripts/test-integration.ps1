@@ -22,10 +22,13 @@ $runId = [Guid]::NewGuid().ToString('N')
 $output = Join-Path $ProjectRoot ".runtime/integration/$runId"
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $compose = $dockerOptions + @('compose', '--project-name', "gymvision-test-$runId",
+    '--env-file', (Join-Path $ProjectRoot '.env.example'),
     '-f', (Join-Path $ProjectRoot 'docker-compose.yml'))
 $variables = @{
     PYTHONPATH = "$(Join-Path $ProjectRoot 'apps/api');$ProjectRoot"
     GYMVISION_POSE_PYTHON = $RuntimePython
+    GYMVISION_POSE_MODELS = Join-Path $ProjectRoot '.runtime/pose-models'
+    GYMVISION_MAX_UPLOAD_BYTES = '536870912'
     GYMVISION_FFPROBE = 'ffprobe'
     GYMVISION_DB_PASSWORD = [Guid]::NewGuid().ToString('N')
     GYMVISION_DB_PORT = "$DbPort"

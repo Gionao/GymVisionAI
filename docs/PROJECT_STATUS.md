@@ -10,6 +10,12 @@ Setup da sorgente estratto, bootstrap, verifica pesi e secondo setup con hash `.
 
 Gate aperti per CI dello Step 10, dipendenze, diritti di distribuzione e prove hardware fisiche. L'archivio è destinato alla revisione interna. La release pubblica e il merge in `main` restano sospesi. [Rapporto finale](PHASE_01_FINAL_REPORT.md) · [Checklist](RELEASE_CHECKLIST.md)
 
+### Revisione qualità dello Step 10
+
+Riesaminato il diff rispetto a `develop` (`43a99f1`), riletti AGENTS, prompt, PDF e ADR. La suite d'integrazione usa ora il template Compose e imposta esplicitamente pesi locali e limite upload. La regressione ha usato valori esterni deliberatamente incompatibili e verificato il loro ripristino. La suite ha superato 55 test Python, 16 subtest e 6 scenari Playwright. Sono passati anche i 5 test unitari frontend, la build e le regressioni PowerShell. La scansione del tree Git non ha segnalato file sensibili o blob storici di almeno 1 MiB.
+
+L'audit ripetuto del runtime pulito continua a indicare `PYSEC-2026-1805` in Protobuf 4.25.9. Nessuna nuova misura prestazionale. Le condizioni per la promozione e le verifiche hardware fisiche restano aperte. [Checklist](RELEASE_CHECKLIST.md)
+
 ## 30 novembre 2026 · Fase 01 / Step 09
 
 Step 08 integrato tramite PR #9 e #10. Il branch `feature/09-dataset-benchmarks` parte da `develop` al merge `d83e7c5`. Verificati prompt, ADR, stato e PDF locale con digest corrispondente. La baseline Knowledge Base non era disponibile nei riferimenti locali o nelle Pages e negli Spaces accessibili.

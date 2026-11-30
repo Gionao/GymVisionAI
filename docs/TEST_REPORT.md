@@ -20,6 +20,8 @@ Windows PowerShell 5.1, Python 3.12.10, Node 22.22.3 / npm 10.9.8, Docker Engine
 
 I comandi principali sono `scripts/doctor.ps1`, `scripts/setup.ps1 -WithRuntime`, `scripts/test.ps1`, `scripts/test.ps1 -Integration`, `scripts/benchmark.ps1 -Iterations 2 -Warmup 1`, pip-audit e npm audit. Lo smoke benchmark ha generato tre report con otto frame per modello e serve a verificare la procedura. Le misure comparative restano quelle dello [Step 09](research/POSE_MODEL_COMPARISON.md).
 
+La revisione ha ripetuto la suite con percorso pesi inesistente e limite upload di un byte nell'ambiente chiamante. La suite ha utilizzato i valori di test e quelli esterni sono stati ripristinati.
+
 ## Manuali e aperti
 
 La webcam integrata e iPhone 13 Safari sono stati provati nello Step 06, dalla console di cattura. Nel candidato attuale il browser automatizzato usa Edge e la cattura sintetica. Le prove fisiche su webcam, iPhone dalla dashboard, camera IP e dispositivi addizionali richiedono accesso al relativo hardware e materiale autorizzato. La matrice separa evidenza storica, automatizzata e non eseguita. [Compatibilità hardware](HARDWARE_COMPATIBILITY.md)
