@@ -18,3 +18,8 @@ class ScientificBenchmarkTests(TestCase):
         data = diagnostics((), 640, 480)
         self.assertEqual(data["core_missing"], 12)
         self.assertIsNone(data["accuracy"])
+
+    def test_rejects_out_of_frame_or_non_numeric_visible_reference(self):
+        for point in ([640, 20], [20, -1], [float("nan"), 0], [True, 2], ["15", 6]):
+            with self.subTest(point=point), self.assertRaisesRegex(ValueError, "inside the oriented frame"):
+                diagnostics((), 640, 480, {"points": {"11": point}, "scale_px": 100}, 0.2)

@@ -53,8 +53,12 @@ def diagnostics(groups, width, height, reference=None, threshold=None):
     eligible = {int(i): xy for i, xy in points.items() if int(i) in CORE and xy is not None}
     if not eligible:
         raise ValueError("Reference contains no visible common landmarks")
-    if any(len(xy) != 2 or not all(math.isfinite(value) for value in xy) for xy in eligible.values()):
-        raise ValueError("Ground truth points must be finite pixel pairs")
+    for xy in eligible.values():
+        if (not isinstance(xy, (list, tuple)) or len(xy) != 2
+                or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                       or not math.isfinite(value) for value in xy)
+                or not (0 <= xy[0] < width and 0 <= xy[1] < height)):
+            raise ValueError("Visible ground truth points must be finite pixel pairs inside the oriented frame")
     errors = [math.hypot(core[index].x * width - x, core[index].y * height - y)
               for index, (x, y) in eligible.items() if index in core]
     return result | {"accuracy": {
