@@ -1,5 +1,17 @@
 # Stato del progetto
 
+## 30 novembre 2026 ? Fase 01 / Step 06
+
+Step 05 integrato in develop con la PR #5, commit 7a1b158. Il branch feature/06-live-capture aggiunge la console Windows, la registrazione originale con timeline, Pose Lite CPU progressivo e il pairing WebRTC locale per Safari, Samsung Internet e Chrome. La revisione PostgreSQL 0002_mobile_camera aggiunge il tipo smartphone e conserva le camere iphone esistenti.
+
+Su Windows, Python 3.12.10, PyAV 15.1.0, aiortc 1.14.0 e FFmpeg 7.1.1. La suite con pytest ha prodotto 44 test passati, 3 saltati e 11 subtest passati. Verificati MP4 sintetico, PTS, timeout, riconnessione, sovraccarico, WebRTC con peer software e ingest RTMP locale con publisher sintetico. Console nativa HTTP 200 su loopback, pip check e SQL Alembic offline di upgrade e downgrade riusciti. Il daemon Docker non risponde sulla named pipe, quindi i tre test PostgreSQL non sono stati eseguiti.
+
+**Step 06 concluso con successo e accettato dal responsabile del progetto.** La chiusura comprende le verifiche già eseguite e documenta i limiti residui. Il PDF tecnico locale è stato consultato con digest corrispondente. [Avvio e matrice](architecture/LIVE_CAPTURE.md)
+
+### Verifica aggiuntiva · 30 novembre 2026
+
+Con Docker attivo, ciclo Alembic e suite Windows completati su PostgreSQL 16.16 in un progetto Compose temporaneo. Passati 49 test e 11 subtest, inclusi persistenza della sessione live, revoca del consenso e decodifica MPEG-TS sintetica. Verificato anche il flusso WebRTC dalla pagina HTTPS in Edge con camera simulata. DirectShow ha enumerato i dispositivi senza acquisire immagini. iPhone 13 con Safari verificato su LAN con registrazione, posa e revoca. Verificata anche la webcam integrata Acer a 640 × 480 e 29,7 FPS osservati, con registrazione, posa e riapertura. Sul Galaxy con Chrome sono riusciti pairing, ricezione, posa e revoca. La registrazione si è interrotta al cambio di risoluzione. Samsung Internet resta non testato. [Evidenze e matrice](architecture/LIVE_CAPTURE.md)
+
 ## 28 novembre 2026 · Fase 01 / Step 05
 
 Step 04 integrato in `develop` con il merge `5368dca` della PR #4. Il branch `feature/05-backend-persistence` aggiunge revisione Alembic, API v1, upload e download locali, consensi, storico, WebSocket degli stati e worker PostgreSQL a slot singolo.

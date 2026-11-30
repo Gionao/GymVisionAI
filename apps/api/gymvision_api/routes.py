@@ -46,7 +46,7 @@ def peer_allowed(connection, settings):
 def health(request: Request):
     with settings_of(request).engine.connect() as connection:
         revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
-    if revision != "0001_persistence":
+    if revision != "0002_mobile_camera":
         raise Problem(503, "migration_required", "Database GymVision da migrare")
     return {"status": "ok", "database": "ready", "revision": revision}
 
@@ -147,7 +147,7 @@ def authorize_upload(settings, athlete_id):
         require_consent(connection, athlete_id)
 
 
-def store_video(settings, athlete_id, temporary, suffix):
+def store_video(settings, athlete_id, temporary, suffix, *, capture_session_id=None):
     try:
         metadata = probe_video(settings, temporary)
     except StorageError as error:
@@ -174,7 +174,7 @@ def store_video(settings, athlete_id, temporary, suffix):
             final = target
             connection.execute(insert(videos).values(
                 id=video_id, organization_id=LOCAL_ORG, athlete_id=athlete_id,
-                sha256=metadata["sha256"], media_metadata=metadata))
+                sha256=metadata["sha256"], media_metadata=metadata, capture_session_id=capture_session_id))
             connection.execute(insert(media_assets).values(
                 organization_id=LOCAL_ORG, video_id=video_id, storage_key=key,
                 content_type=content_type, size_bytes=metadata["size_bytes"]))
