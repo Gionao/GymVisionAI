@@ -32,3 +32,5 @@ Pop-Location
 ## Pubblicazione e PR
 
 Con autorizzazione esplicita alla creazione del repository, verificare l'account con `gh auth status`, il nome disponibile nel namespace autorizzato e la visibilità privata. Dopo aver creato o ottenuto il remote, configurare `origin` con l'URL effettivo e pubblicare `develop` e il feature branch. Usare la bozza [PR Step 01](PR_STEP_01.md). Il push su `main` richiede autorizzazione separata.
+
+Per i flussi web, il pairing e i test browser consulta la [guida Dashboard Angular](architecture/ANGULAR_DASHBOARD.md).
