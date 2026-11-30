@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from queue import Empty, Full, Queue
 from threading import Event, Lock, Thread
-from time import monotonic_ns
+from time import perf_counter_ns
 from typing import Callable
 from uuid import uuid4
 
@@ -52,15 +52,15 @@ class Consumer:
                     frame = self.queue.get(timeout=0.05)
                 except Empty:
                     continue
-                started = monotonic_ns()
+                started = perf_counter_ns()
                 try:
                     result = self.process(frame)
-                    elapsed = monotonic_ns() - started
+                    elapsed = perf_counter_ns() - started
                     self.latest = (frame, result)
-                    self.latency_ns = monotonic_ns() - frame.monotonic_ns
+                    self.latency_ns = perf_counter_ns() - frame.monotonic_ns
                     self.completed += 1
                     if self.adaptive:
-                        self.due = max(self.due, started + max(100_000_000, elapsed * 2))
+                        self.due = max(self.due, started + max(100_000_000, min(1_000_000_000, elapsed * 2)))
                 finally:
                     self.queue.task_done()
         except Exception:
@@ -154,7 +154,7 @@ class Session:
                 if not (2 <= image.width <= 3840 and 2 <= image.height <= 2160
                         and len(image.rgb) == image.width * image.height * 3):
                     raise ValueError("Invalid frame")
-                previous = max(monotonic_ns(), previous + 1)
+                previous = max(perf_counter_ns(), previous + 1)
                 with self.lock:
                     frame = Frame(self.source_id, self.camera_id, self.count, previous, image)
                     if self.first_ns is None:

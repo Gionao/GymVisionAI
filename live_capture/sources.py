@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Event
-from time import monotonic
+from time import perf_counter
 
 
 @dataclass(frozen=True)
@@ -46,7 +46,7 @@ class SyntheticSource(VideoSource):
 
     def open(self):
         self.closed.clear()
-        self.due = monotonic()
+        self.due = perf_counter()
         self.index = 0
 
     def close(self):
@@ -56,12 +56,12 @@ class SyntheticSource(VideoSource):
         return {"width": self.width, "height": self.height, "fps": self.fps}
 
     def read(self, timeout):
-        delay = max(0, self.due - monotonic())
+        delay = max(0, self.due - perf_counter())
         if self.closed.wait(min(timeout, delay)):
             raise EOFError
         if delay > timeout:
             raise TimeoutError
-        self.due = max(self.due, monotonic()) + 1 / self.fps
+        self.due = max(self.due, perf_counter()) + 1 / self.fps
         self.index += 1
         rgb = bytes((self.index % 256, 32, 96)) * (self.width * self.height)
         return Image(self.width, self.height, rgb)
@@ -113,8 +113,8 @@ class FileSource(VideoSource):
         frame = self.pending
         if self.first_pts is None:
             self.first_pts = frame.timestamp_us
-            self.origin = monotonic()
-        delay = max(0, self.origin + (frame.timestamp_us - self.first_pts) / 1_000_000 - monotonic())
+            self.origin = perf_counter()
+        delay = max(0, self.origin + (frame.timestamp_us - self.first_pts) / 1_000_000 - perf_counter())
         if self.closed.wait(min(timeout, delay)):
             raise EOFError
         if delay > timeout:

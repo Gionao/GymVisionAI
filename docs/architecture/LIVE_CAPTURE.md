@@ -38,6 +38,8 @@ La directory predefinita è `storage/live` sotto la radice di storage configurat
 
 L'inferenza Pose Lite CPU usa il tracking dello Step 04 e produce JSONL progressivo con coordinate e segnali di qualità legati all'indice sorgente. Riduce il campionamento in base al tempo di servizio e mantiene al massimo un frame pendente o in elaborazione. La registrazione usa una coda separata da otto fotogrammi. In caso di coda piena conclude la registrazione con stato `overflow`, senza interrompere l'anteprima. Lo stato espone frame ricevuti, timeout, riconnessioni, scarti noti della sorgente, campioni saltati e latenza dell'ultimo frame elaborato o scritto nel processo locale. Quest'ultima decorre dalla ricezione sul PC. WebRTC espone anche pacchetti ricevuti e persi e jitter RTP, quando disponibili. La latenza camera-to-PC richiede invece una misurazione separata.
 
+In una prova di circa 3 secondi con fixture RGB da 160 ? 120 e 30 FPS richiesti, il PC ha ricevuto 60 frame a 19,8 FPS osservati. La registrazione, avviata dopo il primo frame, ne ha scritti 59 con zero scarti, mentre Pose Lite CPU ne ha analizzati 10 e saltati 49. Dalla ricezione sul PC, le latenze dell'ultimo campione sono state 0,65 ms per la scrittura e 33,52 ms per la posa. Sono misure puntuali di una fixture, senza verifica dell'accuratezza della posa o della latenza camera-to-PC.
+
 ## Matrice e verifica manuale
 
 | Sorgente | Stato | Evidenza o verifica rimanente |
