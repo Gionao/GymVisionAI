@@ -16,6 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from .contracts import (AnalysisInput, AthleteInput, AthleteView, CameraInput, CameraView,
                         CaptureView, ConsentInput, ConsentView, JobView, ResultView, RunView, VideoView)
 from .database import DatabaseConfigurationError
+from .replay import export_response
 from .repository import (Problem, audit, enqueue, get_row, job_access, job_runs, lock_organization,
                          permitted_video, registry_entries, request_cancel, require_consent,
                          require_row, run_artifacts, scoped)
@@ -46,7 +47,7 @@ def peer_allowed(connection, settings):
 def health(request: Request):
     with settings_of(request).engine.connect() as connection:
         revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
-    if revision != "0002_mobile_camera":
+    if revision != "0003_replay_proxy":
         raise Problem(503, "migration_required", "Database GymVision da migrare")
     return {"status": "ok", "database": "ready", "revision": revision}
 
@@ -277,12 +278,15 @@ def file_response(settings, key, content_type, filename):
 
 
 @router.get("/videos/{video_id}/download", response_class=FileResponse)
-def download_video(video_id: UUID, request: Request):
+def download_video(video_id: UUID, request: Request, inline: bool = False):
     settings = settings_of(request)
     with settings.engine.connect() as connection:
         video = permitted_video(connection, video_id)
     suffix = ".mp4" if video["content_type"] == "video/mp4" else ".mov"
-    return file_response(settings, video["storage_key"], video["content_type"], f"{video_id}{suffix}")
+    response = file_response(settings, video["storage_key"], video["content_type"], f"{video_id}{suffix}")
+    if inline:
+        response.headers["Content-Disposition"] = f'inline; filename="{video_id}{suffix}"'
+    return response
 
 
 def cancel_video_jobs(connection, predicate):
@@ -366,7 +370,7 @@ def analysis_results(job_id: UUID, request: Request):
 
 
 @router.get("/analyses/{job_id}/artifacts/{artifact_id}", response_class=FileResponse)
-def download_artifact(job_id: UUID, artifact_id: UUID, request: Request):
+def download_artifact(job_id: UUID, artifact_id: UUID, request: Request, inline: bool = False):
     settings = settings_of(request)
     with settings.engine.connect() as connection:
         job = job_access(connection, job_id)
@@ -378,8 +382,13 @@ def download_artifact(job_id: UUID, artifact_id: UUID, request: Request):
         artifact = get_row(connection, query) if job["state"] == "completed" else None
     if artifact is None:
         raise Problem(404, "not_found", "Artefatto non disponibile")
+    if artifact["kind"] == "landmarks":
+        return export_response(settings, job_id, artifact["run_id"], "parquet", ["parquet"], False)
     filename, content_type = ARTIFACTS[artifact["kind"]]
-    return file_response(settings, artifact["storage_key"], content_type, filename)
+    response = file_response(settings, artifact["storage_key"], content_type, filename)
+    if inline and artifact["kind"] in {"clean", "overlay"}:
+        response.headers["Content-Disposition"] = f'inline; filename="{filename}"'
+    return response
 
 
 @socket_router.websocket("/ws/analyses/{job_id}")

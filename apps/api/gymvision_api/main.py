@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .database import BackendSettings, DatabaseConfigurationError
 from .repository import Problem
+from .replay import router as replay_router
 from .routes import peer_allowed, router, socket_router
 
 
@@ -87,6 +88,7 @@ def create_app(settings: BackendSettings | None = None):
                        allow_headers=["Content-Type", "Idempotency-Key", "Range"],
                        expose_headers=["Location", "Content-Range"])
     app.include_router(router)
+    app.include_router(replay_router)
     app.include_router(socket_router)
     return app
 

@@ -4,6 +4,7 @@ from fractions import Fraction
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -11,6 +12,7 @@ import av
 import cv2
 import numpy as np
 import pyarrow.parquet as pq
+from PIL import Image
 
 from ai.benchmark_pose import synthetic_frames
 from ai.mediapipe_estimator import MediaPipeEstimator
@@ -23,6 +25,7 @@ from .geometry import LandmarkSchema, Region, original_pixels
 from .overlay import OverlayOptions, render_overlay
 from .pipeline import PosePipeline, landmark_rows
 from .quality import QualityEngine
+from .replay import snapshot
 from .tracking import AthleteTracker, Box, TrackDecision
 
 
@@ -160,13 +163,27 @@ class PosePipelineSmoke(unittest.TestCase):
         self.assertEqual(len(rows[0]["landmarks"]), 33)
         self.assertTrue(any(p["x"] != p["smoothed_x"] for p in rows[1]["landmarks"]))
         self.assertEqual((mapping.proxy_width, mapping.proxy_height, mapping.frame_count), (320, 240, 7))
-        with av.open(str(output / "overlay.mp4")) as video:
-            decoded = [f.pts * f.time_base for f in video.decode(video=0)]
-        self.assertEqual(decoded, [Fraction(p - PTS[0], 1000) for p in PTS])
+        for name in ("clean.mp4", "overlay.mp4"):
+            with av.open(str(output / name)) as video:
+                decoded = [f.pts * f.time_base for f in video.decode(video=0)]
+            self.assertEqual(decoded, [Fraction(p - PTS[0], 1000) for p in PTS])
         info = json.loads(table.schema.metadata[b"gymvision.pose"])
         self.assertEqual(info["model"]["effective_device"], "cpu")
         self.assertEqual(rows[0]["schema_id"], info["schema"]["schema_id"])
         self.assertEqual(json.loads((output / "mapping.json").read_text())["mapping"]["source_origin"], "1")
+
+    def test_rotated_exact_snapshot_matches_reader(self):
+        rotated = self.root / "rotated-replay.mov"
+        subprocess.run(["ffmpeg", "-v", "error", "-display_rotation", "90", "-i",
+                        str(self.source), "-c", "copy", str(rotated)], check=True)
+        reader = VideoReader(rotated, probe=VideoProbe(ffprobe=FFPROBE))
+        frame = list(reader.frames())[1]
+        self.assertEqual(reader.metadata.rotation_ccw, 90)
+        still = self.root / "rotated-replay.png"
+        snapshot(rotated, frame.pts * frame.time_base, still, reader.metadata.stream_index, 90)
+        with Image.open(still) as image:
+            self.assertEqual(image.size, (frame.width, frame.height))
+            self.assertEqual(image.tobytes(), frame.image)
 
     def test_holistic_scout_and_cancellation(self):
         estimator = MediaPipeEstimator("mediapipe-holistic-legacy", None, "high_detail")

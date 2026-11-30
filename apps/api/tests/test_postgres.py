@@ -1,5 +1,10 @@
 """Integration against the dedicated GymVision Compose database only."""
+import csv
 from dataclasses import replace
+from hashlib import sha256
+from io import BytesIO
+import json
+from zipfile import ZipFile
 import os
 from uuid import uuid4
 
@@ -57,6 +62,8 @@ def enqueue(client, video, key=None, **extra):
 
 
 def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
+    import pyarrow.parquet as pq
+
     settings, client = backend
     assert client.get("/api/v1/health").json()["database"] == "ready"
     camera = client.post("/api/v1/cameras", json={"label": f"fixture-{uuid4()}", "kind": "virtual"})
@@ -78,7 +85,7 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
     assert result["run"]["runtime"]["effective_device"] == "cpu"
     assert result["run"]["runtime"]["requested_device"] == "gpu"
     assert result["run"]["schema_id"] and result["run"]["duration_ms"] >= 0
-    assert len(result["artifacts"]) == 3
+    assert {item["kind"] for item in result["artifacts"]} == {"landmarks", "clean", "overlay", "mapping"}
     ranged = client.get(f"/api/v1/videos/{video}/download", headers={"range": "bytes=0-9"})
     assert ranged.status_code == 206 and ranged.content == original[:10]
     artifact = next(item for item in result["artifacts"] if item["kind"] == "landmarks")
@@ -86,6 +93,37 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
     download = client.get(path)
     assert download.status_code == 200 and download.content.startswith(b"PAR1")
     assert download.headers["cache-control"] == "no-store"
+    run = result["run"]["id"]
+    replay = f"/api/v1/analyses/{job}/runs/{run}"
+    assert client.get(f"/api/v1/videos/{video}/replays").json()[0]["id"] == run
+    index = client.get(replay + "/replay").json()
+    assert [pair[0] for pair in index["timing"]][:2] == ["0", "100"]
+    frames = client.get(replay + "/replay/frames").json()
+    assert all("nose" != point["name"] for point in frames[0]["landmarks"])
+    for view in ("original", "clean", "annotated"):
+        frame = client.get(replay + f"/replay/frame/2?view={view}")
+        assert frame.content.startswith(b"\x89PNG"), frame.text if frame.status_code != 200 else ""
+    response = client.get(replay + "/export", params=[("kinds", kind) for kind in
+                          ("mp4", "json", "csv", "parquet", "report", "text")])
+    assert response.status_code == 200, response.text if response.status_code != 200 else ""
+    assert response.headers["x-checksum-sha256"] == sha256(response.content).hexdigest()
+    with ZipFile(BytesIO(response.content)) as bundle:
+        manifest = json.loads(bundle.read("manifest.json"))
+        for entry in manifest["files"]:
+            assert sha256(bundle.read(entry["name"])).hexdigest() == entry["sha256"]
+        portable = json.loads(bundle.read("landmark.json"))
+        assert portable["frames"][0]["landmarks"] == frames[0]["landmarks"]
+        csv_rows = list(csv.DictReader(bundle.read("landmark.csv").decode("utf8").splitlines()))
+        assert all(record["name"] != "nose" for record in csv_rows)
+        raw = pq.read_table(BytesIO(bundle.read("landmark.parquet"))).to_pylist()
+        first = raw[0]["landmarks"][0]
+        assert first == frames[0]["landmarks"][0]
+        assert csv_rows[0]["source_pts"] == index["timing"][0][1]
+        assert float(csv_rows[0]["x"]) == first["x"]
+        assert float(csv_rows[0]["original_x"]) == first["original_x"]
+        assert json.loads(bundle.read("prestazioni.json"))["performance"]["frames"] == len(frames)
+    face_export = client.get(replay + "/export/json?include_face=true").json()
+    assert any(point["name"] == "nose" for point in face_export["frames"][0]["landmarks"])
     socket_url = f"ws://127.0.0.1:8765/ws/analyses/{job}"
     with client.websocket_connect(socket_url, headers={"origin": "http://127.0.0.1:4271"}) as socket:
         assert socket.receive_json()["state"] == "completed"
@@ -95,6 +133,8 @@ def test_real_worker_api_download_socket_and_revocation(backend, tmp_path):
     assert client.get("/api/v1/analyses").json()[0]["id"] == job
     assert client.post(f"/api/v1/athletes/{athlete}/consents", json={"granted": False}).status_code == 201
     assert client.get(path).status_code == 409
+    assert client.get(replay + "/replay").status_code == 409
+    assert client.get(replay + "/export/json").status_code == 409
     assert video not in [item["id"] for item in client.get("/api/v1/videos").json()]
     assert client.delete(f"/api/v1/videos/{video}").status_code == 204
 

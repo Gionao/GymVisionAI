@@ -9,6 +9,7 @@ from .database import ROOT
 
 ARTIFACTS = {
     "landmarks": ("landmarks.parquet", "application/vnd.apache.parquet"),
+    "clean": ("clean.mp4", "video/mp4"),
     "overlay": ("overlay.mp4", "video/mp4"),
     "mapping": ("mapping.json", "application/json"),
 }
