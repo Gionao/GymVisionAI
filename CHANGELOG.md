@@ -3,6 +3,7 @@
 ## In sviluppo · v0.1.0
 
 - Step 06. Console di cattura Windows, registrazione MP4 con timeline, inferenza Pose Lite CPU, pairing WebRTC per iPhone e Samsung Galaxy, HTTP MPEG-TS e RTMP locale sperimentale. Concluso con successo e accettato con i limiti di compatibilità documentati.
+- Revisione Step 06. Rieseguiti i test Windows con PostgreSQL e aggiornate le evidenze hardware e i limiti RTSP.
 
 - Step 05. Persistenza PostgreSQL e migrazioni Alembic, API v1 locale, upload limitato, consensi, download e worker con coda persistente, recupero e WebSocket di stato.
 

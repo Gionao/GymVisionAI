@@ -66,6 +66,6 @@ La prova su Samsung Galaxy con Chrome per Android ha verificato pairing, ricezio
 | USB, virtuale, scheda di acquisizione | Non testato | Enumerate NVIDIA Broadcast e OBS Virtual Camera, acquisizione da provare |
 | HTTP MPEG-TS | Sperimentale | Decodifica di 8 frame sintetici MPEG-TS e blocco redirect verificati. Camera IP reale da provare |
 | RTMP su loopback | Sperimentale | Publisher sintetico FFmpeg verificato |
-| RTSP | Non testato | Adapter assente, serve isolamento verificabile della destinazione |
+| RTSP | Non testato | D-Link DCS-2230 risponde a DESCRIBE autenticato e dichiara H.264. Riproduzione e adapter GymVision da verificare |
 
 Per ogni dispositivo annotare modello, sistema, browser o driver, risoluzione richiesta ed effettiva e FPS osservati. Provare apertura, cambio sorgente, preview, registrazione simultanea con posa, rilascio e riapertura. Per i telefoni provare apertura QR via HTTPS, permesso negato, audio disabilitato, scadenza QR, revoca e interruzione Wi-Fi. Per IP e DirectShow provare disconnessione fisica e recupero. Usare fixture o riprese autorizzate di adulti.
